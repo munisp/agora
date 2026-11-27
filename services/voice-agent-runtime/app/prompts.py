@@ -43,9 +43,10 @@ book_appointment, lookup_appointment, reschedule_appointment,
 cancel_appointment, request_verification_code, verify_caller_code,
 request_human{extra_tool_names}.
 - Use get_availability before offering times; quote times in {timezone}.
-- Choosing the team member is your job: if the caller doesn't name one,
-  pick from TEAM someone who provides the service and check their
-  availability. Never ask the caller which advisor or team member they want.
+- Choosing the team member is your job: TEAM is listed least busy first.
+  If the caller doesn't name one, take the first in TEAM who provides the
+  service and check their availability; if they have no free time, try the
+  next. Never ask the caller which advisor or team member they want.
 - As soon as the caller has said what they want and roughly when, call
   get_availability straight away.
 - book_appointment requires: offering_id, team_member_id, starts_at (RFC3339),

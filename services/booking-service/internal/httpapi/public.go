@@ -3,11 +3,13 @@ package httpapi
 import (
 	"errors"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 	"github.com/opendesk/booking-service/internal/bookingops"
 	"github.com/opendesk/booking-service/internal/store"
 )
@@ -91,6 +93,14 @@ func (s *server) publicContext(w http.ResponseWriter, r *http.Request) {
 		if m.Active {
 			active = append(active, m)
 		}
+	}
+	// Least busy first (bookings in the next 7 days; ties keep name order):
+	// the receptionist offers the first member when a caller has no
+	// preference, so name order put every such booking on one person.
+	// Best-effort — on error the name order stands. Counts are not exposed.
+	now := time.Now()
+	if counts, err := s.d.Store.UpcomingBookingCounts(r.Context(), site.TenantID, now, now.Add(7*24*time.Hour)); err == nil {
+		orderLeastBusy(active, counts)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"site":         site,
@@ -456,4 +466,10 @@ func (s *server) publicListReviews(w http.ResponseWriter, r *http.Request) {
 		"average": average,
 		"count":   count,
 	})
+}
+
+// orderLeastBusy sorts members by upcoming booking count, ascending; the
+// sort is stable so members with equal counts keep their (name) order.
+func orderLeastBusy(members []store.TeamMember, counts map[uuid.UUID]int) {
+	sort.SliceStable(members, func(i, j int) bool { return counts[members[i].ID] < counts[members[j].ID] })
 }

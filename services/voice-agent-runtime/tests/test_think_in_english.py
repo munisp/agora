@@ -40,7 +40,7 @@ def test_translates_caches_and_cleans():
     r2 = asyncio.run(t.translate("You are booked.", "en", "yo"))
     assert r1.text == "Mo ti ṣètò ìpàdé yín." and r2.cached and len(seen) == 1
     system = seen[0]["messages"][0]["content"]
-    assert "Yoruba" in system and "Mo ti ṣètò ìpàdé yín pẹ̀lú Aisha Bello" in system  # examples included
+    assert "Yoruba" in system and "Mo ti ṣètò ìpàdé yín pẹ̀lú Tunde Bakare" in system  # examples included
 
 
 def test_fails_open_to_english():
