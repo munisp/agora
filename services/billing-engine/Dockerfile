@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Multi-stage build: rust:1.80-bookworm -> debian:bookworm-slim (SPEC §15).
 
-FROM rust:1.80-bookworm AS build
+FROM rust:1.98-bookworm AS build
 WORKDIR /app
 
 # cmake is required by rdkafka's `cmake-build` feature (bundled librdkafka).
