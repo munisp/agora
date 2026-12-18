@@ -253,7 +253,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "type": "object",
                 "properties": {
                     "offering": {"type": "string", "description": "The service, e.g. 'RSA Registration and Onboarding Call'"},
-                    "team_member": {"type": "string", "description": "Who it is with, e.g. 'Aisha Bello' (empty if unknown)"},
+                    "team_member": {"type": "string", "description": "Who it is with, the team member's name (empty if unknown)"},
                     "when": {"type": "string", "description": "Day and time as you said it, e.g. 'Tuesday 24 November at 9:00 am'"},
                 },
                 "required": ["offering", "when"],

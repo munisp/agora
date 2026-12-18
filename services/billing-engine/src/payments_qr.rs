@@ -278,13 +278,24 @@ struct PaystackInitResponse {
     data: Option<PaystackInitData>,
 }
 
+/// Paystack API base: `PAYSTACK_BASE_URL` without a trailing slash, default the real API.
+pub fn paystack_base_url() -> String {
+    std::env::var("PAYSTACK_BASE_URL")
+        .ok()
+        .map(|s| s.trim().trim_end_matches('/').to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "https://api.paystack.co".to_string())
+}
+
 pub async fn paystack_initialize(
     http: &reqwest::Client,
     secret: &str,
     req: &PaystackInitRequest,
 ) -> Result<(String, String), String> {
+    // PAYSTACK_BASE_URL: dev points it at the NewWave Integration Hub simulation; unset = the real API.
+    let base = paystack_base_url();
     let resp = http
-        .post("https://api.paystack.co/transaction/initialize")
+        .post(format!("{base}/transaction/initialize"))
         .bearer_auth(secret)
         .json(req)
         .send()
@@ -313,6 +324,15 @@ pub async fn paystack_initialize(
 // ---------------------------------------------------------------------------
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn paystack_base_url_defaults_and_overrides() {
+        std::env::remove_var("PAYSTACK_BASE_URL");
+        assert_eq!(super::paystack_base_url(), "https://api.paystack.co");
+        std::env::set_var("PAYSTACK_BASE_URL", "http://hub:8090/apps/agora/paystack/");
+        assert_eq!(super::paystack_base_url(), "http://hub:8090/apps/agora/paystack");
+        std::env::remove_var("PAYSTACK_BASE_URL");
+    }
+
     use super::*;
 
     /// A USD invoice must be initialised in USD: without `currency` Paystack
