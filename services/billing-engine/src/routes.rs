@@ -951,6 +951,7 @@ async fn payment_link(
             let req = payments_qr::PaystackInitRequest {
                 email,
                 amount: inv.subtotal_cents,
+                currency: inv.currency.to_uppercase(),
                 reference: reference.clone(),
                 callback_url,
                 metadata: serde_json::json!({

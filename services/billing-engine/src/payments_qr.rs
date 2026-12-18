@@ -254,8 +254,11 @@ pub fn qr_svg(data: &str) -> Result<String, String> {
 #[derive(Debug, Serialize)]
 pub struct PaystackInitRequest {
     pub email: String,
-    /// Amount in kobo (minor units).
+    /// Amount in minor units of `currency` (kobo for NGN, cents for USD).
     pub amount: i64,
+    /// ISO 4217 code of the invoice. Paystack assumes NGN when it is left out,
+    /// which would charge a USD invoice's cents as kobo.
+    pub currency: String,
     pub reference: String,
     pub callback_url: String,
     pub metadata: serde_json::Value,
@@ -311,6 +314,23 @@ pub async fn paystack_initialize(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A USD invoice must be initialised in USD: without `currency` Paystack
+    /// charges the amount as kobo (a $10.00 invoice would cost NGN 10.00).
+    #[test]
+    fn paystack_init_request_carries_the_invoice_currency() {
+        let req = PaystackInitRequest {
+            email: "billing@example.com".into(),
+            amount: 1000,
+            currency: "USD".into(),
+            reference: "inv-1".into(),
+            callback_url: "https://example.com/done".into(),
+            metadata: serde_json::json!({}),
+        };
+        let body = serde_json::to_value(&req).unwrap();
+        assert_eq!(body["currency"], "USD");
+        assert_eq!(body["amount"], 1000);
+    }
 
     #[test]
     fn sha512_matches_fips_vector() {
