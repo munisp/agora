@@ -1,0 +1,28 @@
+[package]
+name = "tinyasr-stt"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "SPEC-W120: HTTP sidecar serving tinyasr (Apache-2.0) on-device ASR to the OpenDesk voice stack"
+
+[dependencies]
+# SPEC-W120: vendored tinyasr at pinned rev c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+# (Apache-2.0 since 2026-12-29; LICENSE vendored alongside). Vendored
+# because the upstream git repo carries ~5 GB of model binaries — see
+# vendor/tinyasr/VENDORED.md. Zero-dep Rust crate.
+tinyasr = { path = "vendor/tinyasr" }
+axum = "0.7"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+base64 = "0.22"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"

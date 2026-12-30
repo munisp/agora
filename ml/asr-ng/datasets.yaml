@@ -1,0 +1,54 @@
+# SPEC-W120 §3.3: Nigerian-language ASR training data sources.
+# Every entry is a REAL, publicly documented dataset with its license.
+# `prepare.py` reads one manifest per enabled source (JSONL:
+# {"audio_path", "text", "language", "source"}) — this file is the
+# acquisition + compliance catalog, not a mock of the data itself.
+version: 1
+languages: [ha, yo, ig, pcm]
+sources:
+  - id: naijavoices
+    description: >
+      NaijaVoices (Emezue et al., 2025) — 1,800+ h of commissioned
+      Nigerian speech across Hausa, Igbo, Yoruba (500+ h Hausa alone).
+      The single largest Nigerian-language speech corpus.
+    url: https://arxiv.org/abs/2507.17578
+    access: project release (check naijavoices.com / HuggingFace)
+    license: per-dataset terms (verify before commercial use)
+    languages: [ha, yo, ig]
+    role: train
+  - id: commonvoice
+    description: >
+      Mozilla Common Voice (CC0). Validated hours as of 2026: Hausa
+      ~8–10 h, Yoruba similar, Igbo ~3–19 h recorded (2.85 h validated,
+      CV 27.0). Diacritic coverage must be audited (prepare.py does).
+    url: https://commonvoice.mozilla.org/
+    license: CC0-1.0
+    languages: [ha, yo, ig]
+    role: train
+  - id: afrispeech200
+    description: >
+      AfriSpeech-200 (intron/afrispeech-200) — 200 h pan-African accented
+      speech incl. Yoruba/Igbo speakers; clinical + general domains.
+    url: https://huggingface.co/datasets/intron/afrispeech-200
+    license: CC-BY-4.0
+    languages: [yo, ig, en]
+    role: train
+  - id: fleurs
+    description: >
+      Google FLEURS eval splits: pcm_ng (Nigerian Pidgin), ha, yo, ib.
+      Used ONLY as held-out evaluation (eval_wer.py), never trained on.
+    url: https://huggingface.co/datasets/google/fleurs
+    license: CC-BY-4.0
+    languages: [pcm, ha, yo, ig]
+    role: eval
+  - id: voice_corpus
+    description: >
+      OpenDesk voice-corpus service (SPEC-W103) — consented, commissioned
+      native-speaker recordings with tone-mark QA. Training-manifest
+      export: GET /v1/export?language=<code>&format=jsonl. This is the
+      flywheel that closes the pidgin speech gap (pcm has essentially no
+      public speech corpus): every consented recording grows the corpus.
+    url: internal (services/voice-corpus)
+    license: consented, platform-owned
+    languages: [pcm, yo, ha, ig, en]
+    role: train

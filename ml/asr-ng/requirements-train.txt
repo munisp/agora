@@ -1,0 +1,8 @@
+# SPEC-W120: training-host requirements (NOT installed in CI).
+torch>=2.3
+transformers>=4.45
+datasets>=3.0
+accelerate>=1.0
+soundfile>=0.12
+jiwer>=3.0
+ctranslate2>=4.4

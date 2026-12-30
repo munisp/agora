@@ -954,6 +954,15 @@ services:
       LLM_MODEL: ${LLM_MODEL:-qwen3:8b}
       LLM_API_KEY: ${LLM_API_KEY:-ollama}
       WHISPER_MODEL: ${WHISPER_MODEL:-base}
+      # SPEC-W120: STT backend selection. faster_whisper (default) is the
+      # pre-W120 in-process tier — boot byte-identical. `router` enables
+      # RouterSTT: Nigerian languages to the whisper tier (dedicated
+      # fine-tuned model once ml/asr-ng registers trained=true via
+      # WHISPER_MODEL_NIGERIAN), other non-English to the tinyasr sidecar.
+      VOICE_STT_BACKEND: ${VOICE_STT_BACKEND:-faster_whisper}
+      TINYASR_STT_URL: ${TINYASR_STT_URL:-http://tinyasr-stt:7014}
+      WHISPER_MODEL_NIGERIAN: ${WHISPER_MODEL_NIGERIAN:-}
+      VOICE_STT_REGISTRY_PATH: ${VOICE_STT_REGISTRY_PATH:-}
       # Voiceprints are biometric data — NDPA profile keeps them off.
       VOICEPRINTS: ${VOICEPRINTS:-off}
       # SPEC-W38 F1: agents registry lookup (dialed number -> agent);
@@ -995,6 +1004,27 @@ services:
     - identity
     - booking
     - knowledge
+  # SPEC-W120: tinyasr edge-STT sidecar (Apache-2.0 tinyasr, vendored).
+  # Models are provisioned into the tinyasr-models volume by
+  # services/tinyasr-stt/scripts/fetch-models.sh (sha256-verified); with
+  # the volume empty the service boots degraded and every transcribe/detect
+  # call fails closed 503 model_unavailable — never a silent fallback.
+  tinyasr-stt:
+    logging: *default-logging
+    deploy: *default-limits
+    build: ./services/tinyasr-stt
+    profiles:
+    - voice-tinyasr
+    environment:
+      PORT: '7014'
+      TINYASR_MODELS_DIR: /models
+      TINYASR_REGISTRY_PATH: /models/registry.json
+      TINYASR_MAX_MINUTES: ${TINYASR_MAX_MINUTES:-30}
+      TINYASR_THREADS: ${TINYASR_THREADS:-0}
+    volumes:
+    - tinyasr-models:/models
+    networks:
+    - opendesk
   daprd-voice:
     logging: *default-logging
     deploy: *default-limits
@@ -1846,3 +1876,6 @@ services:
 volumes:
   ollama-models: null
   clamav-db: null
+  # SPEC-W120: tinyasr group models + registry (populated out-of-band by
+  # services/tinyasr-stt/scripts/fetch-models.sh).
+  tinyasr-models: null

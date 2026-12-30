@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "comment": "SPEC-W120: STT routing registry (RouterSTT + docs). tinyasr-stt serves the 75 languages of its own registry (services/tinyasr-stt/registry.json); this file governs the Nigerian fine-tune tier. trained flips true ONLY via ml/asr-ng/export_ct2.py after eval_wer.py gates the artifact.",
+  "languages": {
+    "ha": { "backend": "ctranslate2", "trained": false, "note": "Hausa — NaijaVoices 500h+ available; whisper has a ha token" },
+    "yo": { "backend": "ctranslate2", "trained": false, "note": "Yoruba — tonal; diacritic coverage audited at prepare time; whisper has a yo token" },
+    "ig": { "backend": "ctranslate2", "trained": false, "note": "Igbo — tonal; smallest public corpus; rides en token space (no ig whisper token)" },
+    "pcm": { "backend": "ctranslate2", "trained": false, "note": "Nigerian Pidgin — no whisper token, no public speech corpus; voice-corpus flywheel + FLEURS pcm_ng eval gate" }
+  }
+}

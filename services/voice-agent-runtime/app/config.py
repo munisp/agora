@@ -308,6 +308,20 @@ class Settings:
     # multi-core hosts; defaults preserve pre-W71 behavior exactly.
     whisper_cpu_threads: int = 0
     whisper_num_workers: int = 1
+    # SPEC-W120: STT backend selection. `faster_whisper` (default) is the
+    # pre-W120 in-process CTranslate2 stack, boot byte-identical. `router`
+    # composes RouterSTT: Nigerian languages to the whisper tier (dedicated
+    # fine-tuned model when registered trained), other non-English to the
+    # tinyasr sidecar (tinyasr_stt_url required). The remote naija-speech
+    # (MMS) live-call tier is unaffected — router is opt-in.
+    voice_stt_backend: str = "faster_whisper"
+    tinyasr_stt_url: str = ""
+    # Fine-tuned CTranslate2 artifact for ha/yo/ig/pcm (ml/asr-ng output);
+    # empty = untrained → honest pre-W120 tiers (SPEC §2.4).
+    whisper_model_nigerian: str = ""
+    # Optional routing-registry override (infra/voice/stt-registry.json);
+    # empty = built-in fail-closed table (nothing trained).
+    stt_registry_path: str = ""
 
     # SPEC-W70 A1: turn-taking / endpointing latency tuning, wired into
     # VoicePipelineAgent + silero.VAD.load via signature introspection
@@ -776,6 +790,10 @@ def load_settings() -> Settings:
         whisper_model_multilingual=_env("WHISPER_MODEL_MULTILINGUAL", "").strip(),
         whisper_cpu_threads=_env_int("WHISPER_CPU_THREADS", 0),
         whisper_num_workers=_env_int("WHISPER_NUM_WORKERS", 1),
+        voice_stt_backend=_env("VOICE_STT_BACKEND", "faster_whisper").strip(),
+        tinyasr_stt_url=_env("TINYASR_STT_URL", "").strip(),
+        whisper_model_nigerian=_env("WHISPER_MODEL_NIGERIAN", "").strip(),
+        stt_registry_path=_env("VOICE_STT_REGISTRY_PATH", "").strip(),
         voice_min_endpointing_delay=_env_float("VOICE_MIN_ENDPOINTING_DELAY", 0.3),
         voice_vad_min_silence_s=_env_float("VOICE_VAD_MIN_SILENCE_S", 0.35),
         voice_preemptive_synthesis=_env("VOICE_PREEMPTIVE_SYNTHESIS", "true").lower()

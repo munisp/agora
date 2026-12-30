@@ -74,7 +74,7 @@ from .multilang import (
     resolve_pack_voice,
     resolve_tts_voice,
 )
-from .pipeline.stt import FasterWhisperSTT
+from .pipeline.stt import FasterWhisperSTT, STTInterface
 from .pipeline.tts import TTSInterface
 from .deburst import deburst_pcm
 from .prompts import (
@@ -216,17 +216,15 @@ def _load_vad(settings: Settings) -> Any:
     return vad
 
 
-def _build_stt(settings: Settings) -> FasterWhisperSTT:
-    return FasterWhisperSTT(
-        model_size=settings.whisper_model,
-        device=settings.whisper_device,
-        compute_type=settings.whisper_compute_type,
-        # SPEC-W70 A2: optional multilingual accuracy tier (empty = off).
-        multilingual_model=settings.whisper_model_multilingual,
-        # SPEC-W71 P3: CTranslate2 thread tuning (0 = auto / 1 worker).
-        cpu_threads=settings.whisper_cpu_threads,
-        num_workers=settings.whisper_num_workers,
-    )
+def _build_stt(settings: Settings) -> STTInterface:
+    # SPEC-W120: delegates to the shared wiring point. Default returns the
+    # plain FasterWhisperSTT built exactly as before (byte-identical boot);
+    # VOICE_STT_BACKEND=router composes RouterSTT (tinyasr sidecar +
+    # Nigerian fine-tune tier). The remote naija-speech (MMS) tier is
+    # unaffected — router is opt-in.
+    from .pipeline.router_stt import build_stt
+
+    return build_stt(settings)
 
 
 def _build_tts(settings: Settings) -> FallbackTTS:
@@ -977,7 +975,7 @@ class WhisperSTTNode(lk_stt.STT):
 
     def __init__(
         self,
-        impl: FasterWhisperSTT,
+        impl: STTInterface,  # SPEC-W120: FasterWhisperSTT or RouterSTT
         on_language=None,
         on_transcript=None,
         hints: dict | None = None,

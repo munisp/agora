@@ -200,6 +200,11 @@ services:
       LLM_MODEL: ${LLM_MODEL:-qwen3:8b}
       LLM_API_KEY: ${LLM_API_KEY:-ollama}
       WHISPER_MODEL: ${WHISPER_MODEL:-base}
+      # SPEC-W120: STT backend selection (default = pre-W120 boot).
+      VOICE_STT_BACKEND: ${VOICE_STT_BACKEND:-faster_whisper}
+      TINYASR_STT_URL: ${TINYASR_STT_URL:-http://tinyasr-stt:7014}
+      WHISPER_MODEL_NIGERIAN: ${WHISPER_MODEL_NIGERIAN:-}
+      VOICE_STT_REGISTRY_PATH: ${VOICE_STT_REGISTRY_PATH:-}
       # SPEC-W70: latency knobs + optional multilingual STT tier (docs/voice-tuning.md).
       WHISPER_MODEL_MULTILINGUAL: ${WHISPER_MODEL_MULTILINGUAL:-}
       VOICE_MIN_ENDPOINTING_DELAY: ${VOICE_MIN_ENDPOINTING_DELAY:-0.3}
@@ -260,6 +265,11 @@ services:
       LLM_MODEL: ${LLM_MODEL:-qwen3:8b}
       LLM_API_KEY: ${LLM_API_KEY:-ollama}
       WHISPER_MODEL: ${WHISPER_MODEL:-base}
+      # SPEC-W120: STT backend selection (default = pre-W120 boot).
+      VOICE_STT_BACKEND: ${VOICE_STT_BACKEND:-faster_whisper}
+      TINYASR_STT_URL: ${TINYASR_STT_URL:-http://tinyasr-stt:7014}
+      WHISPER_MODEL_NIGERIAN: ${WHISPER_MODEL_NIGERIAN:-}
+      VOICE_STT_REGISTRY_PATH: ${VOICE_STT_REGISTRY_PATH:-}
       # SPEC-W70: latency knobs + optional multilingual STT tier (docs/voice-tuning.md).
       WHISPER_MODEL_MULTILINGUAL: ${WHISPER_MODEL_MULTILINGUAL:-}
       VOICE_MIN_ENDPOINTING_DELAY: ${VOICE_MIN_ENDPOINTING_DELAY:-0.3}
@@ -333,6 +343,26 @@ services:
       - longcat-tts
     restart: unless-stopped
 
+  # SPEC-W120: tinyasr edge-STT sidecar (Apache-2.0, vendored). Models are
+  # provisioned by services/tinyasr-stt/scripts/fetch-models.sh into the
+  # tinyasr-models volume; empty volume = degraded boot, transcribe/detect
+  # fail closed 503. Enable RouterSTT via VOICE_STT_BACKEND=router +
+  # TINYASR_STT_URL=http://tinyasr-stt:7014 on the control plane / worker.
+  tinyasr-stt:
+    build:
+      context: ../tinyasr-stt
+    image: opendesk/tinyasr-stt:dev
+    profiles: ["voice-tinyasr"]
+    networks: [opendesk]
+    environment:
+      PORT: "7014"
+      TINYASR_MODELS_DIR: /models
+      TINYASR_REGISTRY_PATH: /models/registry.json
+      TINYASR_MAX_MINUTES: ${TINYASR_MAX_MINUTES:-30}
+      TINYASR_THREADS: ${TINYASR_THREADS:-0}
+    volumes:
+      - tinyasr-models:/models
+
   # Dapr sidecar companion (SPEC §3: app talks to daprd-voice:3500).
   daprd-voice:
     image: daprio/daprd:1.14.4
@@ -361,6 +391,8 @@ volumes:
   longcat-data:
   voice-corpus-data:
   qwen3-cache:
+  # SPEC-W120: tinyasr group models + registry (fetch-models.sh).
+  tinyasr-models:
 
 networks:
   # Matches the declaration in infra/docker-compose.core.yml so the fragment
