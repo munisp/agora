@@ -155,3 +155,118 @@ def test_eval_wer_detects_error(tmp_path):
     hyp.write_text(json.dumps({"audio_path": "a", "text": "mo fẹ́"}))
     report = eval_wer.score(eval_wer.load_jsonl(str(ref)), eval_wer.load_jsonl(str(hyp)))
     assert report["wer"] > 0
+
+
+# --------------------------------------------------------- SPEC-W121 ------
+
+import eval_naijavox  # noqa: E402
+
+
+class _FakeSegment:
+    def __init__(self, text):
+        self.text = text
+
+
+class _FakeModel:
+    """Echoes a canned hypothesis per clip length — no weights needed."""
+
+    def __init__(self, text):
+        self._text = text
+        self.calls = []
+
+    def transcribe(self, audio, **kwargs):
+        self.calls.append(kwargs)
+        return [_FakeSegment(self._text)], object()
+
+
+def test_load_wav_float_decodes_16k_mono(tmp_path):
+    p = tmp_path / "a.wav"
+    write_wav(p, seconds=0.5, rate=16000)
+    audio = eval_naijavox.load_wav_float(p)
+    assert len(audio) == 8000
+    assert eval_naijavox.load_wav_float.resampler == "none"
+
+
+def test_load_wav_float_resamples_8k(tmp_path):
+    p = tmp_path / "b.wav"
+    write_wav(p, seconds=0.5, rate=8000)
+    audio = eval_naijavox.load_wav_float(p)
+    assert abs(len(audio) - 8000) < 4
+    assert eval_naijavox.load_wav_float.resampler in ("scipy.resample_poly", "linear")
+
+
+def test_wer_transform_matches_eval_wer_contract():
+    transform = eval_naijavox._wer_transform()
+    # Same Compose semantics as eval_wer.py: lowercase, strip punctuation,
+    # collapse spaces, strip — NFC applied upstream.
+    assert transform(["Sannu,  Duniya!"]) == ["sannu duniya"]
+
+
+def test_transcribe_clips_uses_platform_decode_contract(tmp_path):
+    p = tmp_path / "c.wav"
+    write_wav(p, seconds=0.5, rate=16000)
+    model = _FakeModel("sannu duniya")
+    hyps = eval_naijavox.transcribe_clips(model, [("clip1", "sannu duniya", p)], "pcm")
+    assert hyps["clip1"]["text"] == "sannu duniya"
+    assert hyps["clip1"]["flagged"] is False
+    assert hyps["clip1"]["forced_token"] == "pcm"
+    assert "seconds" in hyps["clip1"]
+    call = model.calls[0]
+    assert call["language"] == "pcm"
+    assert call["beam_size"] == 1
+    assert call["temperature"] == 0.0
+    assert call["condition_on_previous_text"] is False
+    assert call["vad_filter"] is False
+
+
+def test_transcribe_clips_applies_token_map(tmp_path):
+    """Measured W121: ig decodes through the en prior on this artifact."""
+    p = tmp_path / "c2.wav"
+    write_wav(p, seconds=0.5, rate=16000)
+    model = _FakeModel("nnukwu")
+    hyps = eval_naijavox.transcribe_clips(
+        model, [("clip1", "nnukwu", p)], "ig", token_map={"ig": "en"})
+    assert model.calls[0]["language"] == "en"
+    assert hyps["clip1"]["forced_token"] == "en"
+
+
+def test_score_language_computes_wer(monkeypatch, tmp_path):
+    p = tmp_path / "d.wav"
+    write_wav(p, seconds=0.5, rate=16000)
+    clips = [("c1", "sannu duniya", p), ("c2", "lafia lau", p)]
+    monkeypatch.setattr(eval_naijavox, "fleurs_manifest", lambda lg: [("c1", ""), ("c2", "")])
+    monkeypatch.setattr(eval_naijavox, "fleurs_extract", lambda lg, wanted, wd: clips)
+    monkeypatch.setattr(
+        eval_naijavox, "transcribe_clips",
+        lambda model, cs, language, profile="greedy", token_map=None: {
+            "c1": {"text": "sannu duniya", "seconds": 0.1, "flagged": False, "forced_token": language},
+            "c2": {"text": "lafia lau", "seconds": 0.1, "flagged": False, "forced_token": language},
+        },
+    )
+    result = eval_naijavox.score_language(object(), "ha", 2, tmp_path)
+    assert result["wer"] == 0.0
+    assert result["samples"] == 2
+    assert [c["clip_id"] for c in result["clips"]] == ["c1", "c2"]
+    assert result["loop_flagged"] == 0
+    assert "fleurs ha_ng test" in result["source"]
+
+
+def test_score_language_wer_nonzero_on_mismatch(monkeypatch, tmp_path):
+    p = tmp_path / "e.wav"
+    write_wav(p, seconds=0.5, rate=16000)
+    clips = [("c1", "sannu duniya", p)]
+    monkeypatch.setattr(eval_naijavox, "pidgin_clips", lambda n, wd: clips)
+    monkeypatch.setattr(
+        eval_naijavox, "transcribe_clips",
+        lambda model, cs, language, profile="greedy", token_map=None: {
+            "c1": {"text": "how far", "seconds": 0.1, "flagged": False, "forced_token": language}
+        },
+    )
+    result = eval_naijavox.score_language(object(), "pcm", 1, tmp_path)
+    assert result["wer"] == 1.0
+    assert "nigerian-pidgin" in result["source"]
+
+
+def test_score_language_rejects_unknown(tmp_path):
+    with pytest.raises(SystemExit):
+        eval_naijavox.score_language(object(), "fr", 1, tmp_path)

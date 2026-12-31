@@ -35,12 +35,49 @@ sources:
     role: train
   - id: fleurs
     description: >
-      Google FLEURS eval splits: pcm_ng (Nigerian Pidgin), ha, yo, ib.
-      Used ONLY as held-out evaluation (eval_wer.py), never trained on.
+      Google FLEURS eval splits for ha_ng, yo_ng, ig_ng. Used ONLY as
+      held-out evaluation (eval_wer.py / eval_naijavox.py), never trained
+      on. SPEC-W121 correction: FLEURS carries NO pcm_ng config (verified
+      against the dataset tree) — pidgin evaluation comes from
+      nigerian-pidgin-1.0 below; W120 docs said otherwise.
     url: https://huggingface.co/datasets/google/fleurs
     license: CC-BY-4.0
-    languages: [pcm, ha, yo, ig]
+    languages: [ha, yo, ig]
     role: eval
+  - id: nigerian_pidgin
+    description: >
+      asr-nigerian-pidgin/nigerian-pidgin-1.0 — Nigerian Pidgin ASR
+      corpus (elicited speech, ~2.7k utterances). The pidgin eval set for
+      the platform (FLEURS has no pcm config) and a training source.
+    url: https://huggingface.co/datasets/asr-nigerian-pidgin/nigerian-pidgin-1.0
+    license: CC-BY-4.0
+    languages: [pcm]
+    role: train+eval
+  - id: waxalnlp
+    description: >
+      Google WaxalNLP speech data for Hausa, Igbo, Yoruba, Nigerian
+      Pidgin (~6k samples used by NaijaVox-2.0). TTS-derived and
+      studio recordings; check per-split terms.
+    url: https://huggingface.co/datasets/google/WaxalNLP
+    license: per-dataset terms (verify before commercial use)
+    languages: [ha, yo, ig, pcm]
+    role: train
+  - id: iroyinspeech
+    description: >
+      Tundragoon/IroyinSpeech — Yoruba speech corpus (~2.5k samples used
+      by NaijaVox-2.0), broadcast/news domain.
+    url: https://huggingface.co/datasets/Tundragoon/IroyinSpeech
+    license: per-dataset terms (verify before commercial use)
+    languages: [yo]
+    role: train
+  - id: nigerian_common_voice
+    description: >
+      benjaminogbonna/nigerian_common_voice_dataset — Nigerian-accented
+      recordings across en/ha/ig/yo (~2k samples used by NaijaVox-2.0).
+    url: https://huggingface.co/datasets/benjaminogbonna/nigerian_common_voice_dataset
+    license: per-dataset terms (verify before commercial use)
+    languages: [en, ha, yo, ig]
+    role: train
   - id: voice_corpus
     description: >
       OpenDesk voice-corpus service (SPEC-W103) — consented, commissioned

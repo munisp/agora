@@ -962,6 +962,10 @@ services:
       VOICE_STT_BACKEND: ${VOICE_STT_BACKEND:-faster_whisper}
       TINYASR_STT_URL: ${TINYASR_STT_URL:-http://tinyasr-stt:7014}
       WHISPER_MODEL_NIGERIAN: ${WHISPER_MODEL_NIGERIAN:-}
+      # SPEC-W121: NaijaVox-2.0 CT2 dir (sha256-verified by
+      # services/voice-agent-runtime/scripts/fetch-naijavox.sh into the
+      # naijavox-models volume); precedence over WHISPER_MODEL_NIGERIAN.
+      NAIJAVOX_MODEL_DIR: ${NAIJAVOX_MODEL_DIR:-}
       VOICE_STT_REGISTRY_PATH: ${VOICE_STT_REGISTRY_PATH:-}
       # Voiceprints are biometric data — NDPA profile keeps them off.
       VOICEPRINTS: ${VOICEPRINTS:-off}
@@ -1879,3 +1883,6 @@ volumes:
   # SPEC-W120: tinyasr group models + registry (populated out-of-band by
   # services/tinyasr-stt/scripts/fetch-models.sh).
   tinyasr-models: null
+  # SPEC-W121: NaijaVox-2.0 CT2 int8 model (populated out-of-band by
+  # services/voice-agent-runtime/scripts/fetch-naijavox.sh).
+  naijavox-models: null

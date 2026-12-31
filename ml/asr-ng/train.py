@@ -18,8 +18,12 @@ Honesty notes:
 - pcm is NOT one of whisper's 99 tokenized languages. The tokenizer is
   not extended here; Pidgin fine-tunes onto the English token embedding
   space (documented limitation — adequacy comes from the corpus, and
-  eval_wer.py against FLEURS pcm_ng is the gate that decides whether the
-  artifact may register trained=true).
+  eval_wer.py against the nigerian-pidgin-1.0 test set is the gate that
+  decides whether the artifact may register trained=true; W121 corrects
+  the earlier "FLEURS pcm_ng" reference — FLEURS carries no pcm config).
+  SPEC-W121: the deployed Nigerian baseline is NaijaVox-2.0, which DOES
+  extend the tokenizer with <|pcm|>/<|ig|>; own retrains may adopt that
+  tokenizer to keep the custom tokens.
 - This script refuses to run when torch/transformers are missing instead
   of pretending to train.
 """

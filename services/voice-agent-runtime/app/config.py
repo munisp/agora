@@ -319,6 +319,17 @@ class Settings:
     # Fine-tuned CTranslate2 artifact for ha/yo/ig/pcm (ml/asr-ng output);
     # empty = untrained → honest pre-W120 tiers (SPEC §2.4).
     whisper_model_nigerian: str = ""
+    # SPEC-W121: local CT2 directory of the NaijaVox-2.0 model
+    # (scripts/fetch-naijavox.sh; sha256-verified). When set AND the routing
+    # registry marks a Nigerian language trained, RouterSTT serves ha/yo/ig/pcm
+    # through NaijaVoxSTT — real pidgin/igbo tokens, not the English proxy.
+    # Takes precedence over whisper_model_nigerian. Empty = W120 behavior.
+    naijavox_model_dir: str = ""
+    # SPEC-W121: decode-prior override "ig=en,pcm=pcm" (parsed like the voice
+    # maps). Default ig→en: this community int8 conversion's <|ig|> token
+    # loops unboundedly (measured — see ml/asr-ng/BENCHMARKS.md); the model
+    # transcribes Igbo at 19% WER via the en prior. pcm's token works.
+    naijavox_token_map: dict = field(default_factory=dict)
     # Optional routing-registry override (infra/voice/stt-registry.json);
     # empty = built-in fail-closed table (nothing trained).
     stt_registry_path: str = ""
@@ -793,6 +804,8 @@ def load_settings() -> Settings:
         voice_stt_backend=_env("VOICE_STT_BACKEND", "faster_whisper").strip(),
         tinyasr_stt_url=_env("TINYASR_STT_URL", "").strip(),
         whisper_model_nigerian=_env("WHISPER_MODEL_NIGERIAN", "").strip(),
+        naijavox_model_dir=_env("NAIJAVOX_MODEL_DIR", "").strip(),
+        naijavox_token_map=parse_naija_language_voices(_env("NAIJAVOX_TOKEN_MAP", "")),
         stt_registry_path=_env("VOICE_STT_REGISTRY_PATH", "").strip(),
         voice_min_endpointing_delay=_env_float("VOICE_MIN_ENDPOINTING_DELAY", 0.3),
         voice_vad_min_silence_s=_env_float("VOICE_VAD_MIN_SILENCE_S", 0.35),

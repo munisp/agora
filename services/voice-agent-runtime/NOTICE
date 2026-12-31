@@ -1,0 +1,39 @@
+voice-agent-runtime — third-party notices
+==========================================
+
+NaijaVox-2.0 (SPEC-W121)
+------------------------
+Product:      NaijaVox-2.0 open-weight speech recognition model
+              (Whisper-large-v3 LoRA fine-tune, fully merged; adds <|ig|> and
+              <|pcm|> tokens; Yoruba/Hausa/Igbo/Nigerian Pidgin/Nigerian
+              English ASR)
+Copyright:    (c) 2026 Emmanuel Ariyo (Ememzyvisuals) / Axiveri
+License:      Apache License 2.0
+Source:       https://huggingface.co/Axiveri/NaijaVox-2.0
+Used as:      optional Nigerian-language STT tier (NaijaVoxSTT), loaded from a
+              local CTranslate2 int8 conversion
+              (https://huggingface.co/amn-raw/naijavox-2.0-int8-ct2,
+              sha256-verified by scripts/fetch-naijavox.sh).
+Notes:        Training-data licenses (CC-BY 4.0 FLEURS etc.) remain with their
+              publishers; the model's Responsible AI Use Policy (no
+              non-consensual surveillance, no fraud facilitation, no deepfake
+              pipelines, no discriminatory systems, no political
+              disinformation) applies as a behavioral restriction and is
+              consistent with this platform's consent-first call policies.
+              MEASURED CAVEAT (W121): the community int8 conversion's <|ig|>
+              decode path is degenerate (unbounded loops); this tier serves
+              Igbo through the en decode prior (NaijaVoxSTT DEFAULT_TOKEN_MAP)
+              — see ml/asr-ng/BENCHMARKS.md.
+
+Whisper / faster-whisper / CTranslate2
+--------------------------------------
+OpenAI Whisper models: MIT License.
+faster-whisper: MIT License. CTranslate2: MIT License.
+
+Compliance note (Meta MMS)
+--------------------------
+The separate remote naija-speech tier (services/naija-speech) runs Meta MMS
+weights, which Meta releases under CC-BY-NC 4.0 (non-commercial). That tier is
+independent of this runtime's RouterSTT path; operators requiring a
+commercially clean Nigerian-language stack should use the NaijaVox tier
+(Apache-2.0) above. See SPEC-W121 truth #5.

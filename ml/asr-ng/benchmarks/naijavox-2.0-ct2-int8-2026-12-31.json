@@ -1,0 +1,764 @@
+{
+  "model": {
+    "id": "amn-raw/naijavox-2.0-int8-ct2",
+    "model_bin_sha256": "016dd04c81dfa811fc78cce950eec2d4c5e4c3fe6e97397621665cf4e1ffb0ce",
+    "dir": "/tmp/naijavox-model"
+  },
+  "decode": {
+    "profile": "greedy_nots",
+    "beam_size": 1,
+    "temperature": 0.0,
+    "condition_on_previous_text": false,
+    "vad_filter": false,
+    "without_timestamps": true,
+    "resampler": "none"
+  },
+  "date": "2026-12-31",
+  "languages": {
+    "ha": {
+      "source": "google/fleurs ha_ng test",
+      "samples": 25,
+      "wer": 0.2247,
+      "forced_token": "ha",
+      "loop_flagged": 0,
+      "loop_timeout_clip_ids": [],
+      "clips": [
+        {
+          "clip_id": "10966754724865272648.wav",
+          "ref": "Cutar MS cuta ce da ke shafar lakkar jikin dan adam, da ya hadar da kwakwalwa da jijiyar lakkar da kuma na kai sakonni.",
+          "hyp": "cutar ms cuta ce da ke shafar lakar jikin dan adam da ya hada da kwakwalwa da jijiya lakar da kuma na kai sa kunu",
+          "seconds": 8.17,
+          "flagged": false
+        },
+        {
+          "clip_id": "13052986439659094077.wav",
+          "ref": "Koda yake wannan shiri ya tashi daga aiki dare ɗaya, yayin da sama da sojoji 800,000 na tarayyar Soviet su ka shiga Belarus da Ukraine inda su ka shata fagen daga bayan mamayar kasar Poland wanda ya karya yarjejeniyar sulhu da aka yi a Riga, sulhu zaman lafiya na kasashen Soviet da Poland da ma wasu yarjeniyoyin na kasashen duniya tsakanin kasarshe biyu ko fiye da haka.",
+          "hyp": "boda yake wannan shirya tashi daga aiki 100 yayin da sama da sojoji 800 na tarayyar soviet suka shiga belarus da ukraine inda suka sha tafagen daga bayan mamayar kasar poland wanda ya karye yarjejeniyar sulhu da aka yi a riga sulhu zaman lafiya na kasashen soviet da poland da ma wasu yarjejeniyoyin na kasashen duniya a tsakanin ƙasashe biyu ko fiye da haka",
+          "seconds": 17.92,
+          "flagged": false
+        },
+        {
+          "clip_id": "14673679967845668374.wav",
+          "ref": "An aika tauraron dan adam zuwa sararin samaniya ta hanyar roka. Masana kimiyya suna amfani da madubin hangen nesa a sararin samaniya saboda yanayin duniya yana gurbata wasu haskenmu da kallo.",
+          "hyp": "an aikata tauraron dan adam zuwa sararin samaniya ta hanyar roƙa masana kimiyya suna amfani da madubin hangen nesa a sararin samaniya saboda yanayin duniya yana gurbata wasu haskenmu da kallo",
+          "seconds": 9.15,
+          "flagged": false
+        },
+        {
+          "clip_id": "14735148139795091606.wav",
+          "ref": "Ba lallai Mutane su fahimci cewa yin haƙuri da nuna fahimta wajibi ne ga matafiya da ke kokarin komawa gida.",
+          "hyp": "ba lallai mutane su fahimci cewa yin haƙuri da nuna fahimta wajibi ne ga matafiya da keko karin komawa gida",
+          "seconds": 7.97,
+          "flagged": false
+        },
+        {
+          "clip_id": "15690290603216749378.wav",
+          "ref": "Ana yin sanarwar yau da gobe a jirgin ƙarƙashin ƙasa a Catalan kaɗai, amma na’urar da ke aiki da kanta ce ke sanar da hargitsin da babu shiri a harsuna iri-iri da suka haɗa da Sifaniyanci, Turanci, Faransanci, Larabci da harshen Japan.",
+          "hyp": "ana yin sanarwa yau da gobe a jirgin karkashin kasa a catalan kaɗai amma na'urar da ke aiki da kanta ce ke sanar da hargitsin da babu shiri a harsunan iri-iri da suka hada da sifaniyanci turanci faransanci larabci da halittacin yose in japan",
+          "seconds": 15.99,
+          "flagged": false
+        },
+        {
+          "clip_id": "16982117787310189525.wav",
+          "ref": "Ta na kai wa duk wani abu farmaki da ya shiga ruwan, ko da kuwa gabjejen kakan kadangare mai suna T.Rex ba zai iya ja da shi ba.",
+          "hyp": "tuna kai wadda kuwa ne abu farmaki da ya shigarwa ko da kuwa gabjejin takangadan gari mai suna t-rex ba zai iya ja da shi ba",
+          "seconds": 8.12,
+          "flagged": false
+        },
+        {
+          "clip_id": "17317406941898538210.wav",
+          "ref": "An dauke Motar da kanta ta daga wurin da hatsarin ya faru da misalin 1200 GMT a wannan ranar.",
+          "hyp": "an ɗauke motar da kanta ta daga wurin da hatsarin ya faru da misalin karfe 12 na gmt a wannan rana",
+          "seconds": 7.68,
+          "flagged": false
+        },
+        {
+          "clip_id": "17797806635973582510.wav",
+          "ref": "An aika tauraron dan adam zuwa sararin samaniya ta hanyar roka. Masana kimiyya suna amfani da madubin hangen nesa a sararin samaniya saboda yanayin duniya yana gurbata wasu haskenmu da kallo.",
+          "hyp": "an aikata wuraren dan adam zuwa sararin samaniya ta hanyar roka masana kimiyya suna amfani da madubin hanyar nesa a sararin samaniya saboda yanayin duniya yana gurbata wasu hasken da kallo",
+          "seconds": 9.36,
+          "flagged": false
+        },
+        {
+          "clip_id": "17880415550050471992.wav",
+          "ref": "An shirya gadar za ta fara aiki sosai a watan Satumba na 2017, lokacin da ake tsammanin gama binciken jami’an hana fasa-kwauri na kasar Brazil.",
+          "hyp": "an shirya gadar da za ta fara aiki sosai a watan satumba na 2017 lokacin da ake tsammanin gama binciken jami'an hana fasa kauri na kasar brazil",
+          "seconds": 8.46,
+          "flagged": false
+        },
+        {
+          "clip_id": "17956956406479703672.wav",
+          "ref": "A arewa yankin na da iyaka da Sahel, kuma a kudu da yamma ga iyaka da tekun Atlantika.",
+          "hyp": "a arewa yankin na da iyaka da sahel kuma a kudu da yamma ga iyaka da tekun atlantika",
+          "seconds": 7.26,
+          "flagged": false
+        },
+        {
+          "clip_id": "17986723736073691992.wav",
+          "ref": "A arewa yankin na da iyaka da Sahel, kuma a kudu da yamma ga iyaka da tekun Atlantika.",
+          "hyp": "a arewa yankin na da iyaka da sahel kuma a kudu da yamma ga iyaka da tekun atlantika",
+          "seconds": 7.41,
+          "flagged": false
+        },
+        {
+          "clip_id": "3265784646728431027.wav",
+          "ref": "An aika tauraron dan adam zuwa sararin samaniya ta hanyar roka. Masana kimiyya suna amfani da madubin hangen nesa a sararin samaniya saboda yanayin duniya yana gurbata wasu haskenmu da kallo.",
+          "hyp": "an aika tauraron don adam zuwa sararin samaniya ta hanyar roka masana kimiyya suna amfani da madubin hangen nesa a sararin samaniya saboda yanayin duniya yana gubata wasu haskenmu da kallo",
+          "seconds": 9.21,
+          "flagged": false
+        },
+        {
+          "clip_id": "3766123738274449417.wav",
+          "ref": "Ta na kai wa duk wani abu farmaki da ya shiga ruwan, ko da kuwa gabjejen kakan kadangare mai suna T.Rex ba zai iya ja da shi ba.",
+          "hyp": "tana kaiwa duk wani abu farmaki da ya shiga ruwan ko da kuwa gabjejan kakan kadangare mai suna t-rex ba zai iya ja da shi ba",
+          "seconds": 8.22,
+          "flagged": false
+        },
+        {
+          "clip_id": "3921855016560961689.wav",
+          "ref": "Ana yin sanarwar yau da gobe a jirgin ƙarƙashin ƙasa a Catalan kaɗai, amma na’urar da ke aiki da kanta ce ke sanar da hargitsin da babu shiri a harsuna iri-iri da suka haɗa da Sifaniyanci, Turanci, Faransanci, Larabci da harshen Japan.",
+          "hyp": "ana yin sanarwa yau da gobe a jirgin karkashin kasa a catalan kadai amma na'urar da ke aiki da kanta ce ke sanar da hargitin da babu shiri a harsunan iri-iri da suka hada da sifaniyanci turanci faransanci larachi da harshen japan",
+          "seconds": 9.64,
+          "flagged": false
+        },
+        {
+          "clip_id": "4049862357899331900.wav",
+          "ref": "Ana alaƙanta sinadarai kamar calcium da kanwa a zaman ƙarafa. Tabbas, akwai kuma ƙarafa kamar azurfa da zinare.",
+          "hyp": "ana alaƙanta sinadarai kamar kalshium da kanwa a zaman kan raba tabbas akwai kuma kan raba kamar azurba da zinari",
+          "seconds": 7.98,
+          "flagged": false
+        },
+        {
+          "clip_id": "4748562820017153307.wav",
+          "ref": "Koda yake wannan shiri ya tashi daga aiki dare ɗaya, yayin da sama da sojoji 800,000 na tarayyar Soviet su ka shiga Belarus da Ukraine inda su ka shata fagen daga bayan mamayar kasar Poland wanda ya karya yarjejeniyar sulhu da aka yi a Riga, sulhu zaman lafiya na kasashen Soviet da Poland da ma wasu yarjeniyoyin na kasashen duniya tsakanin kasarshe biyu ko fiye da haka.",
+          "hyp": "ko da yake wannan shi ya tashi daga aiki 100 yayin da sama da sojoju 800 na tarayya soviet suka shiga belarus da ukraine inda suka sha ta fargina bayan mamayar kasar poland wadda ya karyar wiyarjejeniyar suhur da aka yi a riga suna zaman mafia na kasashen soviet da poland dama wasu wiyarjejeniyoyin da kasashen duniya ta kanun tasha washe biyu ko fiye da haka",
+          "seconds": 18.09,
+          "flagged": false
+        },
+        {
+          "clip_id": "505704216646102558.wav",
+          "ref": "Aerosmith sun soke sauran kade-kade a yawon shakatawansu.",
+          "hyp": "erwin smith sun soke sauran kade-kade a yawon shakatawansu",
+          "seconds": 6.98,
+          "flagged": false
+        },
+        {
+          "clip_id": "5153420622149111720.wav",
+          "ref": "Finland babban wurin zuwan kwalekwale ne. “Ƙasa mai tafkuna dubu” tana kuma da dubban tsibirai, a cikin tafkuna da kuma cikin rukunin tsibirai.",
+          "hyp": "fin nan babban wurin zuwa kwale-kwale ne kasa mai tafkuna dubu suna kuma da tabban tsibirai a cikin tafkuna da kuma cikin rukunin tsibirai",
+          "seconds": 8.87,
+          "flagged": false
+        },
+        {
+          "clip_id": "5348422953472884267.wav",
+          "ref": "Koda yake wannan shiri ya tashi daga aiki dare ɗaya, yayin da sama da sojoji 800,000 na tarayyar Soviet su ka shiga Belarus da Ukraine inda su ka shata fagen daga bayan mamayar kasar Poland wanda ya karya yarjejeniyar sulhu da aka yi a Riga, sulhu zaman lafiya na kasashen Soviet da Poland da ma wasu yarjeniyoyin na kasashen duniya tsakanin kasarshe biyu ko fiye da haka.",
+          "hyp": "ko da yake wannan shirya tashi daga aiki dare daya yayin da sama da sojoji 80000 na tarayyar soviet suka shiga belarus da ukraine inda suka sha tafagen daga bayan mamayar kasar poland wanda ya karya yarjejeniyar sulhu da aka yi a riga sulhu zaman lafiya na kasashen soviet da poland da ma wasu yarjejeniyoyin na kasashen duniya tsakanin kasashen poland sashe biyu ko fiye da haka",
+          "seconds": 18.37,
+          "flagged": false
+        },
+        {
+          "clip_id": "6355234573126155249.wav",
+          "ref": "Aerosmith sun soke sauran kade-kade a yawon shakatawansu.",
+          "hyp": "aerosmith sun soke saurin haɗe-haɗe a yawun shaƙatawunsu",
+          "seconds": 7.39,
+          "flagged": false
+        },
+        {
+          "clip_id": "6617224182117504758.wav",
+          "ref": "Cutar MS cuta ce da ke shafar lakkar jikin dan adam, da ya hadar da kwakwalwa da jijiyar lakkar da kuma na kai sakonni.",
+          "hyp": "cutar emmys cuta ce da ke shafar lakar jikin dan adam da ya hadar da kwanuwa da jijiyar lakar da kuma na kai sakwani",
+          "seconds": 8.56,
+          "flagged": false
+        },
+        {
+          "clip_id": "7524079887624895833.wav",
+          "ref": "Ana alaƙanta sinadarai kamar calcium da kanwa a zaman ƙarafa. Tabbas, akwai kuma ƙarafa kamar azurfa da zinare.",
+          "hyp": "ana alaƙanta sinadarai kamar kalshium da kanwa a zaman ƙarafa tabbat akwai kuma karafa kamar arzika da zinari",
+          "seconds": 7.57,
+          "flagged": false
+        },
+        {
+          "clip_id": "768729185023132590.wav",
+          "ref": "Haka nan tsakanin kowace daula a kan sami lokaci na rashin zaman lafiya tsakanin larduna. Fitacce daga waɗannan zamuna shi ne zamanin Masarautu Uku da ya faru tsawon shekaru 60 tsakanin Daular Han da ta Jin.",
+          "hyp": "hakanan tsakanin kowace daula akan sami lokaci na rashin zaman lafiya tsakanin larduna fitacce daga waɗannan zamuna shine zamanin masarautu huku da ya faru tsawon shekara 60 tsakanin daular han da ta jin",
+          "seconds": 9.48,
+          "flagged": false
+        },
+        {
+          "clip_id": "8254874112429573011.wav",
+          "ref": "Kalmar civilization ta zo ne daga kalmar latin civilis, ma’ana farar hula, mai dangantaka da civis na Latin, ma’ana yan kasa, da cavitas, ma’ana birni ko birnin-jiha, kuma yana ba da adadin yawan jama’a.",
+          "hyp": "kalmar civilization ta zo ne daga kalmar latin civilis ma'ana fara hula mai danganta ta da civilis na latin ma'ana 'yan kasa da capitals ma'ana birni ko birnin jiha kuma yana ba da adadin yawan jama'a",
+          "seconds": 9.24,
+          "flagged": false
+        },
+        {
+          "clip_id": "9021786441132108285.wav",
+          "ref": "An shirya gadar za ta fara aiki sosai a watan Satumba na 2017, lokacin da ake tsammanin gama binciken jami’an hana fasa-kwauri na kasar Brazil.",
+          "hyp": "an shirya gadar da ta ta fara aiki sosai a watan september 2007 daukacin da ake tsammanin dama binciken jami'an hana fasa kauri na kasar brazil",
+          "seconds": 8.04,
+          "flagged": false
+        }
+      ],
+      "wer_no_diacritics": 0.2247
+    },
+    "yo": {
+      "source": "google/fleurs yo_ng test",
+      "samples": 25,
+      "wer": 0.5466,
+      "forced_token": "yo",
+      "loop_flagged": 0,
+      "loop_timeout_clip_ids": [],
+      "clips": [
+        {
+          "clip_id": "11131814949309274708.wav",
+          "ref": "Ìfajọra láàrin ààrùn ọpọlọ àti ìhùwàsí ẹ̀dá ma ń ran àwọn oníṣẹ́ ìwádìí ìjìnlẹ̀ lọ́wọ́ nínú iṣẹ́ ìwádìí wọn.",
+          "hyp": "Ìfarajọra láàrin aàrùn ọlọ́pọlọ àti ìwàsíẹ̀dá a máa ran àwọn oníṣẹ́yẹ ìwádìí ìjìnlẹ̀ lọ́wọ́ nínú iṣẹ́ ìwádìí wọn.",
+          "seconds": 9.93,
+          "flagged": false
+        },
+        {
+          "clip_id": "1156107191330514006.wav",
+          "ref": "Ile iwosan naa ti tẹle gbogbo ilana lati dena kokoro, wọn ya awọn ti wọn ni kokoro kuro lati ma ba ko ran awọn to ṣẹku.",
+          "hyp": "ilé ìwòsàn náà ti tẹ̀lé gbogbo ìlànà láti dènà kòkòrò wọ́n ya àwọn tí wọ́n ní kòkòrò kúrò láti mába àkóran àwọn tó sẹ́kù",
+          "seconds": 9.4,
+          "flagged": false
+        },
+        {
+          "clip_id": "13852733347667100247.wav",
+          "ref": "Ìfajọra láàrin ààrùn ọpọlọ àti ìhùwàsí ẹ̀dá ma ń ran àwọn oníṣẹ́ ìwádìí ìjìnlẹ̀ lọ́wọ́ nínú iṣẹ́ ìwádìí wọn.",
+          "hyp": "ìfàjọra láàárín ààrùn ọpọlọ àti ìwà sí ẹ̀dà márùn-ún àwọn oníṣẹ ìwádìí ìjìnlẹ̀lọ́wọ́ nínú iṣẹ ìwádìí wọn",
+          "seconds": 9.47,
+          "flagged": false
+        },
+        {
+          "clip_id": "13966277188720451627.wav",
+          "ref": "Àwọn panápaná pàpà pa ìná ní 11:35 pm.",
+          "hyp": "Àwọn panápanápa iná náà ní 11:35 pm.",
+          "seconds": 6.31,
+          "flagged": false
+        },
+        {
+          "clip_id": "15900333819536910508.wav",
+          "ref": "Gbogbo ǹkan ilé àyé ní ó kéré, Gbogbo ǹkn kékeré ní ó wá láti atoms.",
+          "hyp": "Gbogbo nǹkan ilé ayé ni ó kéré, gbogbo kékeré ni ó wá láti atoms.",
+          "seconds": 7.02,
+          "flagged": false
+        },
+        {
+          "clip_id": "15902642246980743582.wav",
+          "ref": "Ètò ní ṣíṣe n tẹ́lẹ̀ kì í se ọ̀na kíkọ́ ẹ̀kọ́ ṣùgbọ́n ìrànlọ́wọ́ tó ń pèsè àtilẹ́yìn fún olúkúlukú tó ń ní ìrírí ẹ̀kọ́ titunn bí èyí tó ń lo ètò titun lórí kọ̀m̀pútà tàbí bẹ̀rẹ̀ iṣẹ́ àkànṣe tiitun.",
+          "hyp": "ètò ní síse tẹ̀lé kìí se ọ̀nà kíkọ́ ẹ̀kọ́ sùgbọ́n ìrànlọ́wọ́ tó ń pèsè àtìlẹyìn fún olúkúlùkù tó ní ìrírí ẹ̀kọ́ titun bí èyí tó ń lo ètò tuntun lórí kọ̀mpútà tàbí bẹ̀rẹ̀",
+          "seconds": 11.78,
+          "flagged": false
+        },
+        {
+          "clip_id": "17443286217433032406.wav",
+          "ref": "Àwọn panápaná pàpà pa ìná ní 11:35 pm.",
+          "hyp": "Àwọn panápaná-paná-pa iná náà ní ẹ̀lẹ́vún 35 pm.",
+          "seconds": 6.86,
+          "flagged": false
+        },
+        {
+          "clip_id": "18301607793675153815.wav",
+          "ref": "Wọ́n ní ẹsẹ̀ tó ní pele àti èékán, wọ́n ń yé ẹyin àti pé wọ́n ń rìn pẹ̀lú ẹsẹ̀ ẹ̀yìn wọn méjì bíi ti T-REX.",
+          "hyp": "wọ́n ní ẹsẹ̀ tónípele àti èèkàn wọ́n ń yé ẹ̀yìn àti pé wọ́n ń rìn pẹ̀lú ẹsẹ̀ ẹ̀yìn wọn méjì bí i ti t-rex",
+          "seconds": 9.25,
+          "flagged": false
+        },
+        {
+          "clip_id": "2121270924360794121.wav",
+          "ref": "Ile iwosan naa ti tẹle gbogbo ilana lati dena kokoro, wọn ya awọn ti wọn ni kokoro kuro lati ma ba ko ran awọn to ṣẹku.",
+          "hyp": "ilé ìwòsàn náà ti tẹ̀lé gbogbo ìlànà láti dènà kòkòrò wọ́n ya àwọn tí wọ́n ní kòkòrò kúrò láti má ba kò ran àwọn tó sẹ́kù",
+          "seconds": 9.19,
+          "flagged": false
+        },
+        {
+          "clip_id": "2481205773106597880.wav",
+          "ref": "Wọ́n ti se àtúnkọ́ ọ̀pọ̀lọpọ̀ àwọn ilé tó wà létí ilé ńlá, lójúnà àti fún àwọn onírìn afẹ́ ní òye bí wọ́n se rí gẹ́lẹ́.",
+          "hyp": "wọ́n ti se àtúnkọ́ ọ̀pọ̀lọpọ̀ àwọn ilé tó wà létí ilé náà lójú náà àti fún àwọn onírìn afẹ́ ní òye bí wọ́n se rí gẹ́lẹ́",
+          "seconds": 9.24,
+          "flagged": false
+        },
+        {
+          "clip_id": "257821676980719568.wav",
+          "ref": "Ètò ní ṣíṣe n tẹ́lẹ̀ kì í se ọ̀na kíkọ́ ẹ̀kọ́ ṣùgbọ́n ìrànlọ́wọ́ tó ń pèsè àtilẹ́yìn fún olúkúlukú tó ń ní ìrírí ẹ̀kọ́ titunn bí èyí tó ń lo ètò titun lórí kọ̀m̀pútà tàbí bẹ̀rẹ̀ iṣẹ́ àkànṣe tiitun.",
+          "hyp": "Ètò ní síse n tẹ̀lé kìí ṣe ọ̀nà kíkọ́ ẹ̀kọ́ ṣùgbọ́n ìrànlọ́wọ́ tó ní pèsè àtìlẹyìn fún olúkúlùkù tó ní ìrírí ẹ̀kọ́ tìtun bí èyí tó ń lo ètò tìtun lórí kọmp Òṣì ti tún un.",
+          "seconds": 17.05,
+          "flagged": false
+        },
+        {
+          "clip_id": "3564680886158909821.wav",
+          "ref": "Gbogbo ǹkan ilé àyé ní ó kéré, Gbogbo ǹkn kékeré ní ó wá láti atoms.",
+          "hyp": "Gbogbo nǹkan ilé ayé yìí ni ó kéré, gbogbo nǹkan kékeré ni ó wá láti atoms.",
+          "seconds": 7.14,
+          "flagged": false
+        },
+        {
+          "clip_id": "395975889365109270.wav",
+          "ref": "Ile iwosan naa ti tẹle gbogbo ilana lati dena kokoro, wọn ya awọn ti wọn ni kokoro kuro lati ma ba ko ran awọn to ṣẹku.",
+          "hyp": "ilé ìwòsàn náà ti tẹ̀lé gbogbo ìlànà láti dènà kòkòrò wọ́n ya àwọn tí wọ́n ní kòkòrò kúrò láti má ba kò ran àwọn tó sẹ́kù",
+          "seconds": 9.23,
+          "flagged": false
+        },
+        {
+          "clip_id": "5254370266370682877.wav",
+          "ref": "Gbogbo ǹkan ilé àyé ní ó kéré, Gbogbo ǹkn kékeré ní ó wá láti atoms.",
+          "hyp": "gbogbo nkan ileaye ni o kere gbogbo nkan kekere ni o wa lati atoms",
+          "seconds": 6.63,
+          "flagged": false
+        },
+        {
+          "clip_id": "5650664139333621653.wav",
+          "ref": "Arábìnrin Kirchner kéde èróngbà láti díje dunpò ààrẹ ilé ìseré ìtàgé Argentine, ibùdó kanáà tí ó lò fún ìpolongo rẹ̀ fún ìdìbò asòfin gẹ́gẹ́ bí ọmọ ẹgbẹ́ aṣojú ẹkùn Buenos Aires.",
+          "hyp": "Arabi rẹ̀ kàrì kéde èrò ń gbà láti díje dúpọ̀ ààrẹ ìṣeré ìtàgé Argentina, Ìbùdó kan náà tí ó lọ fún ìpolongo rẹ̀ fún ìdìbò oó-àsòfin gẹ́gẹ́ bí ọmọ ẹgbẹ́ aṣójú ẹkàn-án, Bernard Harris. Àjọ.",
+          "seconds": 17.42,
+          "flagged": false
+        },
+        {
+          "clip_id": "5870539502284551712.wav",
+          "ref": "Abala ìpín fọ́màtì yìí (pínpín pẹ̀lú méjìlá láti lè ní odidi nọ́ḿbà onípínpín) ni a ma ní ó jẹ́ 3:2.",
+          "hyp": "Àabalá ìpin fóómàtí yìí pín-pín pẹ̀lú méjìlá láti lè ní òdídi nọ́mbà onípín-pín ni a ma ń ní o jẹ́ ti ríre ṣòtúrù.",
+          "seconds": 9.34,
+          "flagged": false
+        },
+        {
+          "clip_id": "5923018385177343667.wav",
+          "ref": "Wọ́n ti se àtúnkọ́ ọ̀pọ̀lọpọ̀ àwọn ilé tó wà létí ilé ńlá, lójúnà àti fún àwọn onírìn afẹ́ ní òye bí wọ́n se rí gẹ́lẹ́.",
+          "hyp": "Wọ́n ti ṣe àtúnkọ́ ọ̀pọ̀lọpọ̀ àwọn ilé tí ó wà létí ilé ńlá lójú ọ̀nà fún àwọn onírin afẹ́ ní òye bí wọ́n se lè rìn gẹ̀ẹ́lẹ́.",
+          "seconds": 10.09,
+          "flagged": false
+        },
+        {
+          "clip_id": "7489369314188932192.wav",
+          "ref": "Wọ́n ti se àtúnkọ́ ọ̀pọ̀lọpọ̀ àwọn ilé tó wà létí ilé ńlá, lójúnà àti fún àwọn onírìn afẹ́ ní òye bí wọ́n se rí gẹ́lẹ́.",
+          "hyp": "wọ́n ti se àtúnkọ́ ọ̀pọ̀lọpọ̀ àwọn ilé tó wà lẹ́tí ilé náà lójú náà àti fún àwọn onírìn afẹ́ ni ó yẹ bí wọ́n se ń rí gẹ́lẹ́",
+          "seconds": 9.71,
+          "flagged": false
+        },
+        {
+          "clip_id": "7720086062185930209.wav",
+          "ref": "Abala ìpín fọ́màtì yìí (pínpín pẹ̀lú méjìlá láti lè ní odidi nọ́ḿbà onípínpín) ni a ma ní ó jẹ́ 3:2.",
+          "hyp": "Alábàára ìpín fóómàtí pín-pín pẹ̀lú méjìlá láti lè ní òdidi nọ́mbà, ó ní pín-pín ní a máa ní ó jẹ́ ti ríre iṣẹ́ o túù.",
+          "seconds": 9.45,
+          "flagged": false
+        },
+        {
+          "clip_id": "7821285820336496190.wav",
+          "ref": "Arábìnrin Kirchner kéde èróngbà láti díje dunpò ààrẹ ilé ìseré ìtàgé Argentine, ibùdó kanáà tí ó lò fún ìpolongo rẹ̀ fún ìdìbò asòfin gẹ́gẹ́ bí ọmọ ẹgbẹ́ aṣojú ẹkùn Buenos Aires.",
+          "hyp": "arabirin kacha kede erongba lati dijedupo aare ile isere itage argentine ibudo kan naa ti o lo fun ipologo re fun idibo a sofin gege bii ome gbe a soju ekun venus iris",
+          "seconds": 8.6,
+          "flagged": false
+        },
+        {
+          "clip_id": "8374716981928223422.wav",
+          "ref": "Abala ìpín fọ́màtì yìí (pínpín pẹ̀lú méjìlá láti lè ní odidi nọ́ḿbà onípínpín) ni a ma ní ó jẹ́ 3:2.",
+          "hyp": "Àabala ìpín fọ́màtì yìí, pín-pín pẹ̀lú méjìlá àti lè ní òdidi nọ́mbà oní pín-pín ni a máa ń lò jẹ́ 3:2.",
+          "seconds": 9.07,
+          "flagged": false
+        },
+        {
+          "clip_id": "9445163144462669892.wav",
+          "ref": "Àwọn panápaná pàpà pa ìná ní 11:35 pm.",
+          "hyp": "Àwọn panápaná pa pa inánà ní ìlẹ́mú tàtífáí fí ẹ̀m̀.",
+          "seconds": 7.77,
+          "flagged": false
+        },
+        {
+          "clip_id": "9587778337642154158.wav",
+          "ref": "Ètò ní ṣíṣe n tẹ́lẹ̀ kì í se ọ̀na kíkọ́ ẹ̀kọ́ ṣùgbọ́n ìrànlọ́wọ́ tó ń pèsè àtilẹ́yìn fún olúkúlukú tó ń ní ìrírí ẹ̀kọ́ titunn bí èyí tó ń lo ètò titun lórí kọ̀m̀pútà tàbí bẹ̀rẹ̀ iṣẹ́ àkànṣe tiitun.",
+          "hyp": "ètò ní síse tẹ̀lé kìí se ọ̀nà kíkọ́ ẹ̀kọ́ sùgbọ́n ìrànlọ́wọ́ tó ń pèsè àtìlẹyìn fún olúkúlùkù tó ní ìrírí ẹ̀kọ́ titun bí èyí tó ń lo ètò titun lórí kọmpútà tàbí bẹ̀rẹ̀",
+          "seconds": 11.93,
+          "flagged": false
+        },
+        {
+          "clip_id": "9624146296415990618.wav",
+          "ref": "Wọ́n ní ẹsẹ̀ tó ní pele àti èékán, wọ́n ń yé ẹyin àti pé wọ́n ń rìn pẹ̀lú ẹsẹ̀ ẹ̀yìn wọn méjì bíi ti T-REX.",
+          "hyp": "wọ́n ní ẹsẹ́ tó nípele àti ẹ̀kàn wọ́n yí ẹ̀yìn àti pé wọ́n rìn pẹ̀lú ẹsẹ́ ẹ̀yìn wọn méjèèjì bí i ti t-rex",
+          "seconds": 10.0,
+          "flagged": false
+        },
+        {
+          "clip_id": "9782187671274217990.wav",
+          "ref": "Arábìnrin Kirchner kéde èróngbà láti díje dunpò ààrẹ ilé ìseré ìtàgé Argentine, ibùdó kanáà tí ó lò fún ìpolongo rẹ̀ fún ìdìbò asòfin gẹ́gẹ́ bí ọmọ ẹgbẹ́ aṣojú ẹkùn Buenos Aires.",
+          "hyp": "Arábìnrin Chànàá kéde èrò ń gbà láti díje dúkọ̀ ààrẹ ilẹ̀ ìṣeré ìtàgé, Argentina, Ìbùdó Kanáà tí ó lọ fún ipolongo rẹ̀ fún ìdìbò aṣòfin gẹ́gẹ́ bí i ọmọ ẹgbẹ́ aṣójú ẹkùn Bronosi",
+          "seconds": 11.53,
+          "flagged": false
+        }
+      ],
+      "wer_no_diacritics": 0.2879
+    },
+    "ig": {
+      "source": "google/fleurs ig_ng test",
+      "samples": 25,
+      "wer": 0.3515,
+      "forced_token": "en",
+      "loop_flagged": 0,
+      "loop_timeout_clip_ids": [],
+      "clips": [
+        {
+          "clip_id": "10880104865528976197.wav",
+          "ref": "Yurop bụ kọntinent dị obere na mmetụta ma nwee ọtụtụ mba nwere onwe ha. N’okpuru ọnọdụ nkịtị, ime njem gafee ọtụtụ mba ga-apụta ị ga site na ntinye akwụkwọ maka visa na njikwa paspọọtụ ọtụtụ oge.",
+          "hyp": "uropu bu kontinent di obere na mmetuta ma nwee otutu mba nwere onwe ha n'okpuru onodu nketa",
+          "seconds": 8.31,
+          "flagged": false
+        },
+        {
+          "clip_id": "11529369080647267666.wav",
+          "ref": "O kwughi oke a ga-akwụ, kama ọ sị na a ga-ele anya na nrụpụta akụ na ụba China wee kwụọ ụgwọ.",
+          "hyp": "okwughi oke a ga-akwụ kama o si na a ga-ele anya na nrụpụta akụ n'ụba china wee kwuo ọgụ",
+          "seconds": 8.38,
+          "flagged": false
+        },
+        {
+          "clip_id": "12694493741658025577.wav",
+          "ref": "Agbanyeghị na AI na-ada ka ihe gbasara akụkọ ifo sayensị, AI bụ ngalaba dị oke mkpa na sayensị kọmputa, nke gbasara etu igwe si eme omume, amụta ihe ma na-agbanwe dabere n'ihe ọ mụtara.",
+          "hyp": "akwanyeghina ai na-ada ka ihe gbasara akwụkwọ ifu osanye si ai bu ngalaba di oke ikpa na sayensi kọmputa nke gbasara etu ikwe si eme omume amụta ihe ma na-agbanwe dabere n'ihe omutara",
+          "seconds": 10.01,
+          "flagged": false
+        },
+        {
+          "clip_id": "12868039856618376848.wav",
+          "ref": "A na-ama ọkwa mgbedum na Metro naanị na asụsụ Catalan, mana mmesasị nke a na-emeghị atụmatụ ya bụ ndị a na-ekwuputa site na sistemụ akpaghị aka n'ọtụtụ asụsụ dịgasị iche iche gụnyere Spanish, English, French, Arabic na Japanese.",
+          "hyp": "a na-amọ ọkwa mgbe dum na metro naanị na asụsụ catalan mana mmesa si nke a na-emeghị atụmatụ ya bụ ndị a na-ekwupụta site na sistemụ akpaghị aka na ọtụtụ asụsụ dịgasị iche iche gụnyere spanish english french arabic na japanịz",
+          "seconds": 11.23,
+          "flagged": false
+        },
+        {
+          "clip_id": "13779152329366950971.wav",
+          "ref": "Agbanyeghị na AI na-ada ka ihe gbasara akụkọ ifo sayensị, AI bụ ngalaba dị oke mkpa na sayensị kọmputa, nke gbasara etu igwe si eme omume, amụta ihe ma na-agbanwe dabere n'ihe ọ mụtara.",
+          "hyp": "na ai na-ada ka ihe gbasara akụkụ ifo sayensị ai bụ ngalaba dị oke mkpa na sayensị kọmputa nke gbasara etu igwe si eme omume amụta ihe ma na-agbanwe dabere n'ihe ọmụtara",
+          "seconds": 9.3,
+          "flagged": false
+        },
+        {
+          "clip_id": "15033779861400535742.wav",
+          "ref": "Egwuregwu Jimnastik nke mba USA na ndi USOC nwere otu ebumnobi - ime egwuregwu jimnastik, na ndi ozo, enweghi iyi-egwu dika ike kwere nye ogwu egwu isoro nro ha n’uzo n’enweghi iyi-egwu, ziri-ezi na gburu-gburu akwadoro akwado.",
+          "hyp": "egwuregwu jimnasịtịk nke mba usa na ndị usoc were otu ebumnobi im egwuregwu jimnasịtịk na ndị ọzọ enweghị iyi egwu dị ka ike kwere nye egwu isoro nrọọ ha n'ụzọ na-enweghị iyi egwu Eguziri zina gburugburu akwaduru akwado",
+          "seconds": 16.57,
+          "flagged": false
+        },
+        {
+          "clip_id": "15399527926956944790.wav",
+          "ref": "Ọ wakpọkwara ihe ọ bụla banyere n’ime mmiri ahụ; ọbụná nnukwu dainosọọ dị ka T. rex abụghị atụ n’ebe ọ nọ.",
+          "hyp": "ọ wakpokwara ihe ọbụla banyere n'ime mmiri ahụ ọbụ na nnukwu daịnasọọ dịka t-rex abụghị atụ n'ebe ọnụ",
+          "seconds": 8.28,
+          "flagged": false
+        },
+        {
+          "clip_id": "1541741359304733729.wav",
+          "ref": "Ọ wakpọkwara ihe ọ bụla banyere n’ime mmiri ahụ; ọbụná nnukwu dainosọọ dị ka T. rex abụghị atụ n’ebe ọ nọ.",
+          "hyp": "ọ wakpokwara ihe ọbụla banyere n'ime mmiri ahụ ọ bụ na nnukwu daịnasọọ dị ka t-rex abụghị atụ na ebe ọnụ",
+          "seconds": 8.53,
+          "flagged": false
+        },
+        {
+          "clip_id": "16952372419996469943.wav",
+          "ref": "Ọrụ nke ndị agha nke mmiri abụrụla kemgbe ịgba mbọ hụ na mba gị jidesiri ike ikikere ibugharị ndị gị na ngwaahịa gị, ma n'otu mgbe ahụ, na-egbochi ikikere onye iro gị ibugharị ndị ya na ngwaahịa ya.",
+          "hyp": "ọrụ nke ndị agaghị nke mmiri ọbụla kemgbe ịgbamgbe hụ na mba gị jide siri ike ikikere ibugharị ndị gị na ngwaghi gị ma n'otu mbugharị ahụ na-egbochi ikikere onye iru oge ibugharị ndị ya na-abụghị ụgbọ ndị ọzọ ngwa ahịa ya",
+          "seconds": 17.06,
+          "flagged": false
+        },
+        {
+          "clip_id": "17005828279666334420.wav",
+          "ref": "Egwuregwu Jimnastik nke mba USA na ndi USOC nwere otu ebumnobi - ime egwuregwu jimnastik, na ndi ozo, enweghi iyi-egwu dika ike kwere nye ogwu egwu isoro nro ha n’uzo n’enweghi iyi-egwu, ziri-ezi na gburu-gburu akwadoro akwado.",
+          "hyp": "egwuregwu jimnastik nke mba usa na ndi usoc nwere otu ebumnobi ime egwuregwu jimnastik na ndi ozo enweghị iyi egwu dika ike kwere enye ogu egwu isoro nro ha n'uzo na enweghị iyi egwu ziri ezi na gburugburu akwadoro akwado",
+          "seconds": 10.47,
+          "flagged": false
+        },
+        {
+          "clip_id": "17372591806654483920.wav",
+          "ref": "N'oge afọ ndi 1920, agwa kachasị dị ebe nile n'etiti ndị mba dị iche iche bụ nke ịchọ udo na nnọrọ onwe.",
+          "hyp": "n’oge afọ ndị 1920 agwakachasị dị ebe niile n’etiti ndị mba dị iche iche bụ nke ịchọ ọwụdụ na nnọrọ onwe",
+          "seconds": 9.35,
+          "flagged": false
+        },
+        {
+          "clip_id": "17511919542667731934.wav",
+          "ref": "Ọ wakpọkwara ihe ọ bụla banyere n’ime mmiri ahụ; ọbụná nnukwu dainosọọ dị ka T. rex abụghị atụ n’ebe ọ nọ.",
+          "hyp": "ọwụwa kpọkwara ihe ọbụla gbanyeere n'ime nnyo ahụ ọbụla nkwụtaịnụ ọsọ dị ka tí rẹt abụghị otu n'ebe ọnọ",
+          "seconds": 8.76,
+          "flagged": false
+        },
+        {
+          "clip_id": "17980180393258890398.wav",
+          "ref": "Yurop bụ kọntinent dị obere na mmetụta ma nwee ọtụtụ mba nwere onwe ha. N’okpuru ọnọdụ nkịtị, ime njem gafee ọtụtụ mba ga-apụta ị ga site na ntinye akwụkwọ maka visa na njikwa paspọọtụ ọtụtụ oge.",
+          "hyp": "yurop bu kontinent idi obere na mmetuta ma nwee otutu mba nwere onwe ha n'okpuru onodu nkiti ime njem gafee otutu mba ga aputa iga site na ntinye akwukwo maka visa na njikwa pasporti otutu oge",
+          "seconds": 10.18,
+          "flagged": false
+        },
+        {
+          "clip_id": "2410335076217212792.wav",
+          "ref": "Ọrụ nke ndị agha nke mmiri abụrụla kemgbe ịgba mbọ hụ na mba gị jidesiri ike ikikere ibugharị ndị gị na ngwaahịa gị, ma n'otu mgbe ahụ, na-egbochi ikikere onye iro gị ibugharị ndị ya na ngwaahịa ya.",
+          "hyp": "ọrụ nke ndị agha nke mmiri ọbụla abụrụla kemgbe ịgba mbọ hụ na mba gị jidesiri ike ikikere ibugharị ndị gị na ngwaahịa gị ma n'otu mgbe ahụ na-egbochi ikikere onye iro gị ibugharị ndị na ngwaahịa",
+          "seconds": 11.26,
+          "flagged": false
+        },
+        {
+          "clip_id": "3498771620510335864.wav",
+          "ref": "A na-ama ọkwa mgbedum na Metro naanị na asụsụ Catalan, mana mmesasị nke a na-emeghị atụmatụ ya bụ ndị a na-ekwuputa site na sistemụ akpaghị aka n'ọtụtụ asụsụ dịgasị iche iche gụnyere Spanish, English, French, Arabic na Japanese.",
+          "hyp": "a na-ama ọkwa mgbe dum na metro naanị na asụsụ catalan mana mmesasị nke a na-emeghị atụmatụ ya bụ ndị a na-ewepụta site mu akpaghị aka n'ụtụtụ nke a n'ụtụtụ asụsụ dịgasị iche iche gụnyere spanish english french arabic na japanis",
+          "seconds": 16.34,
+          "flagged": false
+        },
+        {
+          "clip_id": "458890823103776602.wav",
+          "ref": "Ọrụ nke ndị agha nke mmiri abụrụla kemgbe ịgba mbọ hụ na mba gị jidesiri ike ikikere ibugharị ndị gị na ngwaahịa gị, ma n'otu mgbe ahụ, na-egbochi ikikere onye iro gị ibugharị ndị ya na ngwaahịa ya.",
+          "hyp": "ọrụ nke dị agha nke mmiri abụrụla kemgbe ịgba mbọ hụ na mgbagiji desiri ike ikikere ịbụgharị ndị gị na ngwaahịa gị ma na otu mgba ahụ na-egbuchi ikikere onye iro gị ịbụgharị ndị ọzọ ndị ya na ngwa ahịa ya",
+          "seconds": 16.49,
+          "flagged": false
+        },
+        {
+          "clip_id": "4946747952492164411.wav",
+          "ref": "O kwughi oke a ga-akwụ, kama ọ sị na a ga-ele anya na nrụpụta akụ na ụba China wee kwụọ ụgwọ.",
+          "hyp": "okwughi oke a ga-akwụ kama ọ sị na a ga-ele anya na rụpụta akụ na ụba chaịna wee kwuo ugwu",
+          "seconds": 7.77,
+          "flagged": false
+        },
+        {
+          "clip_id": "5022579906033169382.wav",
+          "ref": "Egwuregwu Jimnastik nke mba USA na ndi USOC nwere otu ebumnobi - ime egwuregwu jimnastik, na ndi ozo, enweghi iyi-egwu dika ike kwere nye ogwu egwu isoro nro ha n’uzo n’enweghi iyi-egwu, ziri-ezi na gburu-gburu akwadoro akwado.",
+          "hyp": "egwuregwu jimnastik nke mba usa na ndi usoc nwere otu ebumnobi im egwuregwu jimnastik na ndi ozo enweghị iyi egwu dika ike kwere inye ogwu egwu isoro nru ha na ozo na enweghị iyi egwu ziri ezi na gburugburu akwaduru akwado",
+          "seconds": 10.57,
+          "flagged": false
+        },
+        {
+          "clip_id": "592570729663856374.wav",
+          "ref": "Agbanyeghị na AI na-ada ka ihe gbasara akụkọ ifo sayensị, AI bụ ngalaba dị oke mkpa na sayensị kọmputa, nke gbasara etu igwe si eme omume, amụta ihe ma na-agbanwe dabere n'ihe ọ mụtara.",
+          "hyp": "agbanyeghị na ai na-adaka ihe gbasara akụkọ ifu sayensị ai bụ ngalaba dị oke mkpa na sayensị kọmpiụta nke a gbasara etu igwe si eme omume amụta ihe ma na-agbanwe dabere n'ihe ọmụtara",
+          "seconds": 10.59,
+          "flagged": false
+        },
+        {
+          "clip_id": "6123279174056943486.wav",
+          "ref": "Ọdụm bụ nwamba kachasị emekọrịta n'onwe ha, na-ebi na nnukwu òtù akpọrọ nganga.",
+          "hyp": "ọdụmbo nwamba kachasị emekọrịta n'onwe ha na-ebi na nnukwu otu akpọrọ nga nga",
+          "seconds": 7.82,
+          "flagged": false
+        },
+        {
+          "clip_id": "7484562071741214667.wav",
+          "ref": "Yurop bụ kọntinent dị obere na mmetụta ma nwee ọtụtụ mba nwere onwe ha. N’okpuru ọnọdụ nkịtị, ime njem gafee ọtụtụ mba ga-apụta ị ga site na ntinye akwụkwọ maka visa na njikwa paspọọtụ ọtụtụ oge.",
+          "hyp": "iwopu bu kọntinent dị obere na metụtụtụ mmetụta ma wee otutu mba nwere onwe ha n'okporo nnọdụ nkịtị ime njem gafee otutu mba ga-apụta ị ga-esiti na ntinye akwụkwọ maka venezuela visa na njikwa pasport to otutu oge",
+          "seconds": 16.56,
+          "flagged": false
+        },
+        {
+          "clip_id": "7704139283703862949.wav",
+          "ref": "N'oge afọ ndi 1920, agwa kachasị dị ebe nile n'etiti ndị mba dị iche iche bụ nke ịchọ udo na nnọrọ onwe.",
+          "hyp": "n'oge afọ ndị 1920 agwa kachasị dị ebe nile n'etiti ndị mba dị iche iche bụ nke ịchọ udo na nnọrọ onwe",
+          "seconds": 8.04,
+          "flagged": false
+        },
+        {
+          "clip_id": "7925687407690984113.wav",
+          "ref": "A na-ama ọkwa mgbedum na Metro naanị na asụsụ Catalan, mana mmesasị nke a na-emeghị atụmatụ ya bụ ndị a na-ekwuputa site na sistemụ akpaghị aka n'ọtụtụ asụsụ dịgasị iche iche gụnyere Spanish, English, French, Arabic na Japanese.",
+          "hyp": "a na-ama ọkwọ mgbe dum na metro na anyị na-asụ asụsụ catalan mana mmesasị nke a na-eme atụmatụ ya bụ ndị a na-ekwupụta site sistem akpaghị aka n'ọtụtụ asụsụ dịgasị isi ise gụnyere spaniis inglesi wel arabic na japaniasị",
+          "seconds": 10.55,
+          "flagged": false
+        },
+        {
+          "clip_id": "8726045481781372704.wav",
+          "ref": "O kwughi oke a ga-akwụ, kama ọ sị na a ga-ele anya na nrụpụta akụ na ụba China wee kwụọ ụgwọ.",
+          "hyp": "okwughi oke a ga-ahwụ kama ọ sị na ọ ga-ele anya na nrụpụta akụ na ụba chaịna wee kwụọ ụgwọ",
+          "seconds": 8.65,
+          "flagged": false
+        },
+        {
+          "clip_id": "8933448886821877270.wav",
+          "ref": "N'oge afọ ndi 1920, agwa kachasị dị ebe nile n'etiti ndị mba dị iche iche bụ nke ịchọ udo na nnọrọ onwe.",
+          "hyp": "n’oge afọ 1920 agwa kachasị dị ebe niile n’etiti ndị mba dị iche iche bụ nke ịchọ udo na nnọrọ onwe",
+          "seconds": 8.22,
+          "flagged": false
+        }
+      ],
+      "wer_no_diacritics": 0.2956
+    },
+    "pcm": {
+      "source": "asr-nigerian-pidgin/nigerian-pidgin-1.0 test",
+      "samples": 25,
+      "wer": 0.1596,
+      "forced_token": "pcm",
+      "loop_flagged": 0,
+      "loop_timeout_clip_ids": [],
+      "clips": [
+        {
+          "clip_id": "200906-001838_pcm_5aa_elicit_9",
+          "ref": "on top di injury her uncle no even carry her go hospital for treatment",
+          "hyp": "on top di injury and her uncle no even carry her go hospital for treatment",
+          "seconds": 7.17,
+          "flagged": false
+        },
+        {
+          "clip_id": "200830-151101_pcm_e8b_elicit_32",
+          "ref": "she tell don jazzy for december 2016 say as she be",
+          "hyp": "she tell don jazzy for december 2016 say i should be",
+          "seconds": 6.79,
+          "flagged": false
+        },
+        {
+          "clip_id": "200905-235352_pcm_5aa_elicit_38",
+          "ref": "di british press com under attack for ghana afta dem claim say di super bantamweight champion isaac dogboe be british",
+          "hyp": "di british press com under attack for ghana afta dem claim say di super bantamweight champion isaac dubai be british",
+          "seconds": 7.53,
+          "flagged": false
+        },
+        {
+          "clip_id": "200829-085824_pcm_e8b_elicit_54",
+          "ref": "if you wan do dat one na you sabi but make sure say you dey monitor your pikin well well",
+          "hyp": "if you wan do dat one na you sabi but make sure say you dey monitor your pikin well well",
+          "seconds": 7.13,
+          "flagged": false
+        },
+        {
+          "clip_id": "200830-151101_pcm_e8b_elicit_45",
+          "ref": "di national emergency management agency nema say di flood na becos of heavy rain wey make",
+          "hyp": "di national emergency management agency nema say di flood na becos of heavy rain wey make",
+          "seconds": 6.89,
+          "flagged": false
+        },
+        {
+          "clip_id": "200908-025849_pcm_5aa_elicit_47",
+          "ref": "him say make pipo wey dem dey drive make sure say everitin for dia motor complete and dem dey work well most especially dia tyre",
+          "hyp": "him say make pipo wey dem dey drive make sure say everitin for dia motor complete and dem dey work well most especially dia tyre",
+          "seconds": 7.44,
+          "flagged": false
+        },
+        {
+          "clip_id": "200829-063357_pcm_779_elicit_34",
+          "ref": "dem play for saturday barça continue dia 100 win as dem knack knack espanyol 5 0 for deir la liga match",
+          "hyp": "dem play for saturday barça continue dia 100 win as dem nack espanyol 5 0 for dia la liga match",
+          "seconds": 8.28,
+          "flagged": false
+        },
+        {
+          "clip_id": "200928-180703_pcm_c97_elicit_64",
+          "ref": "hin show for 963 match for man united for over 24 seasons",
+          "hyp": "e show for 963 match for man united over 24 seasons",
+          "seconds": 7.5,
+          "flagged": false
+        },
+        {
+          "clip_id": "200908-024130_pcm_5aa_elicit_24",
+          "ref": "chika called several times to pray for me and she did today too bless her she gave me money and insisted it was a token i was touched chika you totally surprised me and am grateful darling pls",
+          "hyp": "chika called several times to pray for me and she did today too bless her she gave me money and insist it was di token i was touched chika you totally surprise me and am great footer lin please",
+          "seconds": 9.0,
+          "flagged": false
+        },
+        {
+          "clip_id": "200908-025849_pcm_5aa_elicit_30",
+          "ref": "becos as we be tok for di last one no be all water water shit be diarrhea",
+          "hyp": "becos as we be tok for di last one no be all water water sheet be di area",
+          "seconds": 7.84,
+          "flagged": false
+        },
+        {
+          "clip_id": "200928-181710_pcm_ea3_elicit_42",
+          "ref": "so dat hin go fit give di change wey im promise dem",
+          "hyp": "so dat hin go fit give di chance wey hin promise dem",
+          "seconds": 7.52,
+          "flagged": false
+        },
+        {
+          "clip_id": "200908-025849_pcm_5aa_elicit_6",
+          "ref": "di one tin wey get big hand on top how your",
+          "hyp": "di one tin wey get big hand on top how your",
+          "seconds": 7.45,
+          "flagged": false
+        },
+        {
+          "clip_id": "200916-063510_pcm_779_elicit_8",
+          "ref": "say dem di oda 3 dey give am heat dats why him change him mind",
+          "hyp": "say dem dey honor three dey give am head dat's why hin change hin mind",
+          "seconds": 7.81,
+          "flagged": false
+        },
+        {
+          "clip_id": "200831-082049_pcm_e8b_elicit_24",
+          "ref": "year performance review meetin wey di dime be itf vision di journey so far",
+          "hyp": "year performance review meetin wey di team be itf vision di journey suffer",
+          "seconds": 7.56,
+          "flagged": false
+        },
+        {
+          "clip_id": "200831-075142_pcm_e8b_elicit_10",
+          "ref": "inside di case nigeria says jp morgan really negligent and no folo due process when dem transfer di money to malabu oil company wey dan etete bin dey control dat time di nigerian government dey claim say",
+          "hyp": "inside di case nigeria says jp morgan really negligent and no folo deal process wen dem transfer di money to malibu oil company wey don eti tait bin dey control dat time di nigeria government dey claim say",
+          "seconds": 8.6,
+          "flagged": false
+        },
+        {
+          "clip_id": "200928-175729_pcm_c97_elicit_5",
+          "ref": "di first four leg go shele for tuesday and wednesday 13 14",
+          "hyp": "di first four leg go shele for tuesday and wednesday 13 14th",
+          "seconds": 6.22,
+          "flagged": false
+        },
+        {
+          "clip_id": "200928-175729_pcm_c97_elicit_13",
+          "ref": "olamide wey don add three ogbonge artists picazo yomi blaze fireboydml to di ones wey dey alredi limerick lyta davolee",
+          "hyp": "lam dey wey don add three ogbonge artist pikasu yemi blaze and firebody emir to di ones wey dey alredi limri clita davole",
+          "seconds": 7.51,
+          "flagged": false
+        },
+        {
+          "clip_id": "200829-085824_pcm_e8b_elicit_25",
+          "ref": "say make omokri com out with evidence wey hin get wey go fit use prove am",
+          "hyp": "say make o mokri com out with evidence wey him go fit use prove am",
+          "seconds": 6.26,
+          "flagged": false
+        },
+        {
+          "clip_id": "200928-175729_pcm_c97_elicit_72",
+          "ref": "di best part be say na say you go dey pay as you use am",
+          "hyp": "di best part to be say na you go dey pay as you dey use dem",
+          "seconds": 6.83,
+          "flagged": false
+        },
+        {
+          "clip_id": "200904-182029_pcm_5aa_elicit_23",
+          "ref": "anoda sabi person bongo adi say im go like to see",
+          "hyp": "anoda sabi pesin bongohadi say him go like to see",
+          "seconds": 7.81,
+          "flagged": false
+        },
+        {
+          "clip_id": "200831-082049_pcm_e8b_elicit_49",
+          "ref": "nobodi tell us di thing wey dem tok o na only laugh dem two dey laugh make i tok truth make devil dey ashamed for me di last 3 premier league champions chelsea with mourinho",
+          "hyp": "nobodi tell us di tin wey dem tok o na only laugh dem too dey laugh make i tok truth make devil dey ashamed for me di last three premier league champions chelsea with mourinho",
+          "seconds": 8.26,
+          "flagged": false
+        },
+        {
+          "clip_id": "200829-085824_pcm_e8b_elicit_17",
+          "ref": "him tok say make pipo only call am other names wey him get",
+          "hyp": "him tok say make pipo only call am other names wey him get",
+          "seconds": 7.67,
+          "flagged": false
+        },
+        {
+          "clip_id": "200830-151101_pcm_e8b_elicit_75",
+          "ref": "obasanjo and jonathan don meet",
+          "hyp": "obasanjo and jonathan don meet",
+          "seconds": 7.35,
+          "flagged": false
+        },
+        {
+          "clip_id": "200830-151101_pcm_e8b_elicit_52",
+          "ref": "plenti communities dem dey under water while thousands of pipo no get",
+          "hyp": "plenty communities dem dey under water while thousands of pipo no get",
+          "seconds": 7.65,
+          "flagged": false
+        },
+        {
+          "clip_id": "200908-025849_pcm_5aa_elicit_28",
+          "ref": "read am for here",
+          "hyp": "wey dem for here",
+          "seconds": 6.99,
+          "flagged": false
+        }
+      ],
+      "wer_no_diacritics": 0.1596
+    }
+  },
+  "note": "pcm measured with identical greedy_nots decode in a second run (same model/load, nigerian-pidgin-1.0 test set); merged here."
+}

@@ -7,7 +7,7 @@ and per-language WER via jiwer with NFC normalization on both sides.
 This is the gate that decides whether a fine-tuned artifact may register
 ``trained: true`` — a model is never declared trained without a number.
 
-    eval_wer.py --reference fleurs_pcm_ng.test.jsonl \
+    eval_wer.py --reference pidgin-1.0.test.jsonl \
         --hypothesis build/pcm.hyp.jsonl
 """
 

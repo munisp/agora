@@ -2,12 +2,14 @@
 
 Routes each transcription to the right backend for its language:
 
-- **Nigerian set {ha, yo, ig, pcm}** → the CTranslate2/whisper tier. When
-  ``whisper_model_nigerian`` names a fine-tuned artifact (produced by
-  ``ml/asr-ng/``) AND the routing registry marks the language
-  ``trained: true``, a dedicated Nigerian-tier FasterWhisperSTT serves it;
-  otherwise the honest pre-W120 tiers apply (multilingual model for
-  ha/yo/ig, English proxy for pcm — never a pretend pcm recognition).
+- **Nigerian set {ha, yo, ig, pcm}** → the CTranslate2/whisper tier. When the
+  routing registry marks the language ``trained: true`` AND a Nigerian tier
+  is configured, a dedicated backend serves it — SPEC-W121: the NaijaVox-2.0
+  CT2 model (``NAIJAVOX_MODEL_DIR``, real ha/yo/ig/pcm decode incl. first
+  real pidgin support) takes precedence over the W120 ``WHISPER_MODEL_NIGERIAN``
+  ml/asr-ng artifact; otherwise the honest pre-W120 tiers apply (multilingual
+  model for ha/yo/ig, English proxy for pcm — never a pretend pcm
+  recognition).
 - **Other non-English languages** → the tinyasr sidecar when enabled
   (``VOICE_STT_BACKEND=router``), else faster-whisper (pre-W120 behavior).
 - **English / unknown** → the default faster-whisper model.
@@ -30,6 +32,7 @@ from typing import Any
 
 from ..logging import get_logger
 from ..multilang import normalize_language, pidgin_proxy
+from .naijavox_stt import NaijaVoxSTT
 from .stt import FasterWhisperSTT, STTInterface
 from .tinyasr_stt import TinyASRSTT
 
@@ -40,7 +43,9 @@ NIGERIAN_LANGUAGES = frozenset({"ha", "yo", "ig", "pcm"})
 
 #: Built-in routing table — fail-closed default: NOTHING is trained until
 #: ops registers an artifact (SPEC §2.4). The optional registry file
-#: overrides entries wholesale.
+#: overrides entries wholesale. SPEC-W121: entries MAY carry provenance keys
+#: (``model``, ``wer``, ``wer_source``, ``samples``, ``note``) — recorded for
+#: ops/audit, NEVER consulted by routing (routing keys on ``trained`` only).
 _DEFAULT_REGISTRY: dict[str, dict[str, Any]] = {
     "ha": {"backend": "ctranslate2", "trained": False},
     "yo": {"backend": "ctranslate2", "trained": False},
@@ -84,7 +89,7 @@ class RouterSTT:
         self,
         *,
         whisper_default: FasterWhisperSTT,
-        whisper_nigerian: FasterWhisperSTT | None = None,
+        whisper_nigerian: STTInterface | None = None,
         tinyasr: TinyASRSTT | None = None,
         registry: dict[str, dict[str, Any]] | None = None,
     ) -> None:
@@ -160,18 +165,29 @@ def build_stt(settings) -> STTInterface:
     backend = getattr(settings, "voice_stt_backend", "faster_whisper")
     if backend != "router":
         return base
+    # SPEC-W121: Nigerian tier precedence — NaijaVox-2.0 (NAIJAVOX_MODEL_DIR)
+    # over the W120 ml/asr-ng artifact (WHISPER_MODEL_NIGERIAN). Both decode
+    # through the same STTInterface; NaijaVox adds real ig/pcm tokens.
+    naijavox_dir = getattr(settings, "naijavox_model_dir", "").strip()
     nigerian_model = getattr(settings, "whisper_model_nigerian", "").strip()
-    nigerian = (
-        FasterWhisperSTT(
+    nigerian: STTInterface | None = None
+    if naijavox_dir:
+        nigerian = NaijaVoxSTT(
+            naijavox_dir,
+            device=settings.whisper_device,
+            compute_type=settings.whisper_compute_type,
+            cpu_threads=settings.whisper_cpu_threads,
+            num_workers=settings.whisper_num_workers,
+            token_map=getattr(settings, "naijavox_token_map", None) or None,
+        )
+    elif nigerian_model:
+        nigerian = FasterWhisperSTT(
             model_size=nigerian_model,
             device=settings.whisper_device,
             compute_type=settings.whisper_compute_type,
             cpu_threads=settings.whisper_cpu_threads,
             num_workers=settings.whisper_num_workers,
         )
-        if nigerian_model
-        else None
-    )
     tinyasr_url = getattr(settings, "tinyasr_stt_url", "").strip()
     if not tinyasr_url:
         raise ValueError(
@@ -182,7 +198,7 @@ def build_stt(settings) -> STTInterface:
     log.info(
         "stt router enabled",
         tinyasr_url=tinyasr_url,
-        nigerian_tier=bool(nigerian),
+        nigerian_tier=("naijavox" if naijavox_dir else ("whisper" if nigerian else "none")),
     )
     return RouterSTT(
         whisper_default=base,

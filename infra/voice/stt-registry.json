@@ -1,10 +1,42 @@
 {
-  "version": 1,
-  "comment": "SPEC-W120: STT routing registry (RouterSTT + docs). tinyasr-stt serves the 75 languages of its own registry (services/tinyasr-stt/registry.json); this file governs the Nigerian fine-tune tier. trained flips true ONLY via ml/asr-ng/export_ct2.py after eval_wer.py gates the artifact.",
+  "version": 2,
+  "comment": "SPEC-W121: ha/yo/ig/pcm flipped trained=true on the NaijaVox-2.0 CT2 int8 tier (NAIJAVOX_MODEL_DIR). wer/wer_source/samples are platform-measured (ml/asr-ng/benchmarks/naijavox-2.0-ct2-int8-2026-12-31.json), never vendor-reported. Routing keys on `trained` only; provenance fields are audit metadata.",
   "languages": {
-    "ha": { "backend": "ctranslate2", "trained": false, "note": "Hausa — NaijaVoices 500h+ available; whisper has a ha token" },
-    "yo": { "backend": "ctranslate2", "trained": false, "note": "Yoruba — tonal; diacritic coverage audited at prepare time; whisper has a yo token" },
-    "ig": { "backend": "ctranslate2", "trained": false, "note": "Igbo — tonal; smallest public corpus; rides en token space (no ig whisper token)" },
-    "pcm": { "backend": "ctranslate2", "trained": false, "note": "Nigerian Pidgin — no whisper token, no public speech corpus; voice-corpus flywheel + FLEURS pcm_ng eval gate" }
+    "ha": {
+      "backend": "ctranslate2",
+      "trained": true,
+      "model": "naijavox-2.0-ct2-int8",
+      "wer": 0.2247,
+      "wer_source": "platform-measured (fleurs ha_ng test, n=25, greedy_nots)",
+      "samples": 25,
+      "note": "Hausa — native <|ha|> token; measured 22.5% WER (vendor-reported 25.8%). Strongest language on the tier."
+    },
+    "yo": {
+      "backend": "ctranslate2",
+      "trained": true,
+      "model": "naijavox-2.0-ct2-int8",
+      "wer": 0.5466,
+      "wer_source": "platform-measured (fleurs yo_ng test, n=25, greedy_nots)",
+      "samples": 25,
+      "note": "Yoruba — raw WER 54.7% is dominated by TONE-MARK fidelity (refs carry combining marks on ~42% of letters); diacritic-stripped WER is 28.8% (vendor-reported raw 22.3%). Word choice largely right; tone production is the known gap. Downstream LLM understanding is largely tone-insensitive."
+    },
+    "ig": {
+      "backend": "ctranslate2",
+      "trained": true,
+      "model": "naijavox-2.0-ct2-int8",
+      "wer": 0.3515,
+      "wer_source": "platform-measured (fleurs ig_ng test, n=25, greedy_nots, en decode prior)",
+      "samples": 25,
+      "note": "Igbo — this conversion's <|ig|> token path is degenerate (unbounded hallucination loops, measured); tier serves ig via the en decode prior (NaijaVoxSTT DEFAULT_TOKEN_MAP). Raw WER 35.2% / stripped 29.6% (vendor-reported 30.5% with their working token). Re-measure when a fixed CT2 conversion lands."
+    },
+    "pcm": {
+      "backend": "ctranslate2",
+      "trained": true,
+      "model": "naijavox-2.0-ct2-int8",
+      "wer": 0.1596,
+      "wer_source": "platform-measured (nigerian-pidgin-1.0 test, n=25, greedy_nots)",
+      "samples": 25,
+      "note": "Nigerian Pidgin — FIRST real pcm support on the platform (was: honest English proxy). Native <|pcm|> token works; measured 16.0% WER (vendor-reported 14.7%). Decode MUST run with without_timestamps=True (greedy_nots): timestamp hallucination loops otherwise (measured: 6/25 clips looped unboundedly before the fix)."
+    }
   }
 }

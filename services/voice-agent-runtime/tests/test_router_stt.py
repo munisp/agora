@@ -154,3 +154,79 @@ def test_build_stt_router_composes(monkeypatch):
     monkeypatch.setenv("TINYASR_STT_URL", "http://tinyasr-stt:7014")
     stt = build_stt(load_settings())
     assert isinstance(stt, RouterSTT)
+
+
+# --------------------------------------------------------- SPEC-W121 ------
+
+
+@pytest.mark.asyncio
+async def test_pcm_trained_no_longer_proxies_to_english(parts):
+    """W121 parity: a trained pcm goes to the Nigerian tier — the honest
+    English proxy only applies while pcm is untrained."""
+    default, nigerian, tinyasr = parts
+    registry = dict(_DEFAULT_REGISTRY)
+    registry["pcm"] = {
+        "backend": "ctranslate2",
+        "trained": True,
+        "model": "naijavox-2.0-ct2-int8",
+        "wer": 0.15,
+        "wer_source": "platform-measured",
+    }
+    r = RouterSTT(
+        whisper_default=default,
+        whisper_nigerian=nigerian,
+        tinyasr=tinyasr,
+        registry=registry,
+    )
+    assert await r.transcribe_pcm(b"", sample_rate=16000, language="pcm") == "nigerian"
+    assert not default.calls
+
+
+def test_registry_provenance_fields_survive_load(tmp_path):
+    """SPEC-W121: model/wer/wer_source/samples are audit metadata — they
+    load verbatim and never change routing (which keys on trained only)."""
+    p = tmp_path / "reg.json"
+    p.write_text(
+        '{"languages": {"ha": {"trained": true, "model": "naijavox-2.0-ct2-int8",'
+        ' "wer": 0.26, "wer_source": "platform-measured (fleurs test, N=25)",'
+        ' "samples": 25, "note": "kept"}}}'
+    )
+    table = load_stt_registry(str(p))
+    ha = table["ha"]
+    assert ha["trained"] is True
+    assert ha["model"] == "naijavox-2.0-ct2-int8"
+    assert ha["wer"] == 0.26
+    assert ha["samples"] == 25
+    assert ha["note"] == "kept"
+
+
+def test_build_stt_naijavox_takes_precedence(monkeypatch, tmp_path):
+    """NAIJAVOX_MODEL_DIR set → Nigerian tier is NaijaVoxSTT even when
+    WHISPER_MODEL_NIGERIAN is also set (SPEC-W121 precedence)."""
+    from app.config import load_settings
+    from app.pipeline.naijavox_stt import NaijaVoxSTT
+
+    model_dir = tmp_path / "naijavox"
+    model_dir.mkdir()
+    monkeypatch.setenv("VOICE_STT_BACKEND", "router")
+    monkeypatch.setenv("TINYASR_STT_URL", "http://tinyasr-stt:7014")
+    monkeypatch.setenv("NAIJAVOX_MODEL_DIR", str(model_dir))
+    monkeypatch.setenv("WHISPER_MODEL_NIGERIAN", "small")
+    stt = build_stt(load_settings())
+    assert isinstance(stt, RouterSTT)
+    assert isinstance(stt._nigerian, NaijaVoxSTT)
+
+
+def test_build_stt_whisper_nigerian_when_no_naijavox(monkeypatch):
+    """W120 path preserved: no NAIJAVOX_MODEL_DIR → WHISPER_MODEL_NIGERIAN
+    still builds a FasterWhisperSTT Nigerian tier."""
+    from app.config import load_settings
+    from app.pipeline.stt import FasterWhisperSTT
+
+    monkeypatch.setenv("VOICE_STT_BACKEND", "router")
+    monkeypatch.setenv("TINYASR_STT_URL", "http://tinyasr-stt:7014")
+    monkeypatch.delenv("NAIJAVOX_MODEL_DIR", raising=False)
+    monkeypatch.setenv("WHISPER_MODEL_NIGERIAN", "small")
+    stt = build_stt(load_settings())
+    assert isinstance(stt, RouterSTT)
+    assert isinstance(stt._nigerian, FasterWhisperSTT)
