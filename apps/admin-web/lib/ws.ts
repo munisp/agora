@@ -5,18 +5,27 @@ import type { WsEvent } from "@/lib/types";
 
 /**
  * Live booking events from gateway-edge, fanned out over WebSocket via APISIX:
- *   {NEXT_PUBLIC_WS_BASE}/ws?tenant={slug}&token={accessToken}
- * NEXT_PUBLIC_WS_BASE may already end in "/ws" (see docker-compose); it is
- * normalised here either way. Reconnects with capped exponential backoff.
+ *   {base}/ws?tenant={slug}   with the sign-in token in Sec-WebSocket-Protocol: bearer.<token>
+ * The base is NEXT_PUBLIC_WS_BASE when it was set at build time (it may already end in "/ws"), otherwise the
+ * site's own address (wss://<this host>/ws). 2027-01-01: the build had no NEXT_PUBLIC_WS_BASE, so every page tried
+ * ws://localhost:9080 with the token in the URL; gateway-edge accepts the token as a subprotocol, so it stays out of
+ * URLs and logs. Reconnects with capped exponential backoff.
  */
 
-function wsUrl(tenant: string, token: string): string {
-  const raw =
-    process.env.NEXT_PUBLIC_WS_BASE ?? "ws://localhost:9080/ws";
-  const base = raw.replace(/\/+$/, "");
+function wsBase(): string {
+  const configured = process.env.NEXT_PUBLIC_WS_BASE;
+  if (configured) return configured;
+  if (typeof window !== "undefined") {
+    const scheme = window.location.protocol === "https:" ? "wss" : "ws";
+    return `${scheme}://${window.location.host}/ws`;
+  }
+  return "ws://localhost:9080/ws";
+}
+
+export function wsUrl(tenant: string): string {
+  const base = wsBase().replace(/\/+$/, "");
   const withPath = base.endsWith("/ws") ? base : `${base}/ws`;
-  const params = new URLSearchParams({ tenant, token });
-  return `${withPath}?${params.toString()}`;
+  return `${withPath}?${new URLSearchParams({ tenant }).toString()}`;
 }
 
 export interface BookingEventsState {
@@ -47,7 +56,7 @@ export function useBookingEvents(
     const connect = () => {
       if (closed) return;
       try {
-        ws = new WebSocket(wsUrl(tenant, token));
+        ws = new WebSocket(wsUrl(tenant), [`bearer.${token}`]);
       } catch {
         schedule();
         return;
