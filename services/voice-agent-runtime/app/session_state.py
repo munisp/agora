@@ -52,6 +52,16 @@ class PhoneConfirmationRequired(RuntimeError):
         self.pending_phone = pending_phone
 
 
+def _same_number(a: str | None, b: str | None) -> bool:
+    """0803 555 4101, 08035554101 and +234 803 555 4101 are one number (2027-01-01: the form's spaced number and
+    the model's digits never matched, so the chat asked again)."""
+    def digits(x: str | None) -> str:
+        d = "".join(c for c in (x or "") if c.isdigit())
+        return "0" + d[3:] if d.startswith("234") and len(d) == 13 else d
+    da, db = digits(a), digits(b)
+    return bool(da) and len(da) >= 7 and da == db
+
+
 @dataclass
 class SessionState:
     conversation_id: str
@@ -140,7 +150,7 @@ class SessionState:
         if self.confirmed_phone:
             # Already confirmed this session; a different phone starts a new
             # confirmation cycle.
-            if phone is None or phone == self.confirmed_phone:
+            if phone is None or phone == self.confirmed_phone or _same_number(phone, self.confirmed_phone):
                 self.touch()
                 return self.confirmed_phone
             self.pending_phone = phone
@@ -149,7 +159,7 @@ class SessionState:
             raise PhoneConfirmationRequired(phone)
         if phone is None:
             raise PhoneConfirmationRequired("")
-        if self.pending_phone == phone:
+        if self.pending_phone == phone or _same_number(self.pending_phone, phone):
             # Second call with the same number => caller confirmed.
             self.confirmed_phone = phone
             self.touch()

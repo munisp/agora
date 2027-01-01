@@ -152,8 +152,8 @@ export function ConversationsClient({ orgSlug }: { orgSlug: string }) {
         <CardHeader>
           <CardTitle className="text-base">Advanced search</CardTitle>
           <CardDescription>
-            Searches the OpenSearch transcripts index (turn level). Results
-            are newest first.
+            Find words in what was said in calls and chats. Newest results
+            first.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

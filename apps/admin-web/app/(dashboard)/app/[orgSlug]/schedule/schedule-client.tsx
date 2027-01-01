@@ -38,12 +38,30 @@ export function ScheduleClient({
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [unsupported, setUnsupported] = React.useState(false);
+  const [notOnTeam, setNotOnTeam] = React.useState(false);
 
   const load = React.useCallback(async () => {
     setLoading(true);
     setError(null);
     setUnsupported(false);
     try {
+      // 2027-01-01: an owner who is not on the team got a 403 (and a console error) from mine=true. Check the team
+      // list first and explain instead of asking for a schedule that cannot exist.
+      if (email) {
+        const team = listFrom(
+          await api.get<{ email?: string | null }[] | { items: { email?: string | null }[] }>(
+            "/api/bookings/v1/team-members",
+            { tenant: orgSlug },
+          ),
+        );
+        const me = email.trim().toLowerCase();
+        if (!team.some((m) => (m.email ?? "").trim().toLowerCase() === me)) {
+          setBookings([]);
+          setNotOnTeam(true);
+          return;
+        }
+      }
+      setNotOnTeam(false);
       const data = await api.get<Booking[] | { items: Booking[] }>(
         "/api/bookings/v1/bookings",
         { tenant: orgSlug, mine: true },
@@ -96,6 +114,12 @@ export function ScheduleClient({
         }
       />
       {error ? <ErrorNote message={error} /> : null}
+      {notOnTeam ? (
+        <p className="mb-4 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+          Your sign-in e-mail is not on the team list, so there is no personal schedule to show. Everyone&apos;s
+          appointments are on the Appointments page. To see your own here, add yourself to the team with this e-mail.
+        </p>
+      ) : null}
       {unsupported ? (
         <ErrorNote message="Personal schedules are not available yet. Everyone's bookings are on the Appointments page." />
       ) : null}

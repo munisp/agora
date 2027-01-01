@@ -95,7 +95,9 @@ CHAT_TEXT_ADDENDUM = (
     "send_whatsapp_confirmation for a WhatsApp. Before that, say what you are about to do and ask them to confirm.\n"
     "- When they give or confirm their details, or ask you to keep them on file or have someone contact them, call "
     "save_caller_details with them (name, phone, email) before saying they are saved.\n"
-    "- The details under VISITOR DETAILS are already given: never ask for them again. An e-mail is optional."
+    "- The details under VISITOR DETAILS are already given: never ask for them again. An e-mail is optional. A "
+    "phone number listed there needs no separate read-back: show it once in the booking summary you ask them to "
+    "confirm, then book."
 )
 
 # 2026-11-26: how a person shares a document depends on the channel; said outright so the model never improvises

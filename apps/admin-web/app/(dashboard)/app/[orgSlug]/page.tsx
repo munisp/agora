@@ -92,7 +92,7 @@ export default async function OverviewPage({
     <div>
       <PageHeader
         title="Today at a glance"
-        description={`Overview for ${orgSlug} · ${new Date().toLocaleDateString("en-US", { dateStyle: "full" })}`}
+        description={new Date().toLocaleDateString("en-GB", { dateStyle: "full" })}
         actions={
           <Link href={`/app/${orgSlug}/bookings`}>
             <Button variant="outline" size="sm">

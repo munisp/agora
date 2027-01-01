@@ -65,7 +65,7 @@ export function EntitySearchBar({
             aria-label={sel.label}
             className={inputClass}
           >
-            <option value="">All {sel.label.toLowerCase()}s</option>
+            <option value="">{allLabel(sel.label)}</option>
             {sel.options.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
@@ -123,4 +123,10 @@ export function EntitySearchBar({
       ) : null}
     </form>
   );
+}
+
+/** "Status" -> "All statuses", "Source" -> "All sources" (it said "All statuss"). */
+function allLabel(label: string): string {
+  const word = label.toLowerCase();
+  return `All ${/(s|x|ch|sh)$/.test(word) ? `${word}es` : `${word}s`}`;
 }

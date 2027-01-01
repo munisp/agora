@@ -224,7 +224,7 @@ export function LeadsClient({
           orgSlug={orgSlug}
           descriptor={LEADS_DESCRIPTOR}
           title="Advanced search"
-          description="Searches the OpenSearch leads index by phone number or promo code, with status, channel and capture-date filters."
+          description="Find leads by phone number or promo code, with status, channel and date filters."
           columns={["Phone", "Channel", "Status", "Promo", "Captured"]}
           hitKey={(h) => String(h.lead_id ?? JSON.stringify(h))}
           renderRow={(h) => (

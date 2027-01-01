@@ -232,7 +232,7 @@ func (c *Consumer) bookAppointment(ctx context.Context, env commandEnvelope, ten
 			Email: strField(env.Data, "email"),
 		},
 		StartsAt:       startsAt,
-		Source:         "voice",
+		Source:         commandSource(strField(env.Data, "source")),
 		IdempotencyKey: key,
 	}
 	// SPEC-CRM §C3: voice bookings get the tenant's industry + pack booking
@@ -293,4 +293,14 @@ func (c *Consumer) deadLetter(ctx context.Context, msg kafka.Message, cause erro
 		Headers: headers,
 		Time:    time.Now(),
 	})
+}
+
+// commandSource is the bookings.source for a receptionist command (2027-01-01): "chat" when the receptionist booked
+// from a typed chat, "voice" otherwise (every chat booking was labelled Voice). Only values the bookings.source CHECK
+// allows for this path are passed through.
+func commandSource(s string) string {
+	if s == "chat" {
+		return "chat"
+	}
+	return "voice"
 }

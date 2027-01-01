@@ -283,7 +283,7 @@ export function BookingsClient({
           orgSlug={orgSlug}
           descriptor={BOOKINGS_DESCRIPTOR}
           title="Advanced search"
-          description="Searches the OpenSearch bookings index by contact name or reference, with status, source and date filters."
+          description="Find appointments by the customer's name or booking reference, with status, source and date filters."
           columns={["Reference", "Contact", "Phone", "Status", "Source", "Starts"]}
           hitKey={(h) => String(h.booking_id ?? JSON.stringify(h))}
           renderRow={(h) => (

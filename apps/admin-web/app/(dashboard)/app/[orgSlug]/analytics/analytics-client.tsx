@@ -73,7 +73,7 @@ export function AnalyticsClient({ orgSlug }: { orgSlug: string }) {
     <div className="max-w-5xl">
       <PageHeader
         title="Analytics"
-        description="KPIs at a glance, plus plain-language questions over your bookings, revenue and customers — answered from the lakehouse gold marts."
+        description="KPIs at a glance, plus plain-language questions over your bookings, revenue and customers — answered from your own business records."
       />
 
       <KpiDashboard orgSlug={orgSlug} />

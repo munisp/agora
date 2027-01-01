@@ -133,3 +133,19 @@ def test_adopt_jobs_attaches_files_shared_before_the_first_message():
     assert session.shared_documents[0]["validation_verdict"] == "validated"
     assert jobs["j1"]["session_id"] == "c1"
     assert adopt_jobs(jobs, session, "t1", ["j1"]) == 1 and len(session.shared_documents) == 1
+
+
+def test_form_phone_counts_as_confirmed_in_a_typed_chat():
+    from app import visitor as visitor_mod
+
+    s = _session()
+    s.text_chat = True
+    visitor_mod.apply(s, visitor_mod.Visitor(name="Adaeze Okafor", phone="0803 555 4101"))
+    assert s.require_confirmed_phone("08035554101") == "08035554101"  # no second round
+    assert s.require_confirmed_phone("+234 803 555 4101") == "08035554101"
+    call = _session()
+    visitor_mod.apply(call, visitor_mod.Visitor(name="Ade", phone="0803 555 4101"))  # a call still reads back
+    import pytest as _pytest
+    from app.session_state import PhoneConfirmationRequired
+    with _pytest.raises(PhoneConfirmationRequired):
+        call.require_confirmed_phone("08035554101")

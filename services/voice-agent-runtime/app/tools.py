@@ -1044,7 +1044,8 @@ class ToolLayer:
                 "phone": confirmed,
                 "contact_name": contact_name or self._session.caller_name or "",
                 "email": email or "",
-                "source": "voice",
+                # 2027-01-01: a typed chat's booking is labelled chat, not voice (booking-service commandSource)
+                "source": "chat" if getattr(self._session, "text_chat", False) else "voice",
                 "conversation_id": self._session.conversation_id,
             },
         )

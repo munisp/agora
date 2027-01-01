@@ -237,8 +237,7 @@ export function VoiceAgentClient({ orgSlug }: { orgSlug: string }) {
           <CardHeader>
             <CardTitle>Test console</CardTitle>
             <CardDescription>
-              Text chat with the same agent that answers the phone (
-              <span className="font-mono text-xs">POST /voice/chat</span>).
+              Type to the same receptionist that answers your phone.
               {conversationId ? (
                 <span className="ml-1 font-mono text-xs">
                   conv {conversationId.slice(0, 8)}…
