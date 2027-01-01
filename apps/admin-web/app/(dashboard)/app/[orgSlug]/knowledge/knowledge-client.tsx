@@ -158,9 +158,9 @@ export function KnowledgeClient({ orgSlug }: { orgSlug: string }) {
     <div>
       <PageHeader
         title="Knowledge base"
-        description="Documents that ground the receptionist's answers (hybrid BM25 + vector search)."
+        description="Documents the receptionist uses to answer questions."
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => setUploadingPolicy(true)}>
               <FileText className="h-4 w-4" /> Upload policy document
             </Button>
@@ -513,9 +513,8 @@ function SuggestionsPanel({
     return (
       <Card>
         <CardContent className="py-10 text-center text-sm text-muted-foreground">
-          This deployment&apos;s knowledge-service does not expose the review
-          queue yet (GET /v1/suggestions). Upgrade to enable the self-improving
-          knowledge loop.
+          Suggested answers are not switched on for your plan yet. Upgrade to
+          let Agora suggest answers to questions it could not answer.
         </CardContent>
       </Card>
     );

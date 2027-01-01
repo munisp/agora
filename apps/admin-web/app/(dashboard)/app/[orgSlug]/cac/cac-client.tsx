@@ -171,7 +171,7 @@ export function CacClient({ orgSlug }: { orgSlug: string }) {
     <div className="max-w-6xl">
       <PageHeader
         title="Customer acquisition cost"
-        description="What each new customer costs you — blended and per channel, with payback estimate, LGA breakdown and promo-code performance. Realtime rollup, reconciled nightly against the lakehouse gold tables."
+        description="What each new customer costs you — blended and per channel, with payback estimate, LGA breakdown and promo-code performance. Updated as bookings come in and checked again every night."
         actions={
           <div className="flex items-center gap-2">
             <div className="flex gap-1 rounded-md border border-border p-0.5">

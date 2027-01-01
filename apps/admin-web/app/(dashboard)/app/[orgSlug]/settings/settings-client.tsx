@@ -248,9 +248,9 @@ export function SettingsClient({ orgSlug }: { orgSlug: string }) {
           <CardHeader>
             <CardTitle>Industry pack</CardTitle>
             <CardDescription>
-              Workflow pack applied at onboarding. Packs set terminology,
-              booking policy and the Temporal workflows used for this
-              organisation.
+              The industry set-up chosen when you joined. It sets the words
+              used across Agora, your booking rules and the automatic steps
+              that follow each booking.
             </CardDescription>
           </CardHeader>
           <CardContent>

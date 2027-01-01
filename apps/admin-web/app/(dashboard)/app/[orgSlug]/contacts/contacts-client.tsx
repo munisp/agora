@@ -251,7 +251,7 @@ export function ContactsClient({
           orgSlug={orgSlug}
           descriptor={CONTACTS_DESCRIPTOR}
           title="Advanced search"
-          description="Searches the OpenSearch contacts index by name, email or notes, with an optional source filter."
+          description="Find people by name, e-mail or notes, with an optional source filter."
           columns={["Name", "Phone", "Email", "Notes"]}
           hitKey={(h) => String(h.contact_id ?? JSON.stringify(h))}
           renderRow={(h) => (

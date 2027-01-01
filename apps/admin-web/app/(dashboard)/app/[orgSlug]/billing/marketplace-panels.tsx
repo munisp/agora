@@ -34,6 +34,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatMoney } from "@/lib/utils";
+import { ledgerAccountLabel, payoutStateLabel, shortRef } from "@/lib/plain-words";
+import type { ReconCheck } from "@/lib/types";
 import type {
   Beneficiary,
   Payout,
@@ -174,15 +176,14 @@ export function QuoteComparisonCard({
     <Card className="mt-6">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <GitCompareArrows className="h-4 w-4" /> DFSP quote comparison
+          <GitCompareArrows className="h-4 w-4" /> Compare payout providers
         </CardTitle>
         <CardDescription>
-          Compare real FSPIOP quotes across the configured DFSPs before
-          paying out.{" "}
+          See what each payment provider would charge before you pay out.{" "}
           <span className="font-medium">
-            Quotes expire quickly; executing one (NGN only) re-requests fresh
-            terms from the chosen DFSP at payout time. Non-NGN comparisons
-            stay read-only.
+            Prices change quickly, so a fresh price is asked for when you pay
+            out. Only naira payouts can be sent from here; other currencies
+            are for comparison.
           </span>
         </CardDescription>
       </CardHeader>
@@ -241,7 +242,7 @@ export function QuoteComparisonCard({
               <TableHeader>
                 <TableRow>
                   <TableHead>Rank</TableHead>
-                  <TableHead>DFSP</TableHead>
+                  <TableHead>Provider</TableHead>
                   <TableHead>Transfer</TableHead>
                   <TableHead>Fee</TableHead>
                   <TableHead>Commission</TableHead>
@@ -254,14 +255,14 @@ export function QuoteComparisonCard({
                     Expires
                   </TableHead>
                   {result.currency === "NGN" ? (
-                    <TableHead className="pr-2 text-right">Execute</TableHead>
+                    <TableHead className="pr-2 text-right">Pay out</TableHead>
                   ) : null}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {result.ranked.length === 0 ? (
                   <TableEmpty colSpan={result.currency === "NGN" ? 8 : 7}>
-                    No DFSP returned a usable quote.
+                    No provider returned a price.
                   </TableEmpty>
                 ) : (
                   result.ranked.map((fsp, i) => {
@@ -331,7 +332,7 @@ export function QuoteComparisonCard({
             {result.errors.length > 0 ? (
               <div className="mt-3 rounded-md border border-border p-3">
                 <p className="text-sm font-medium">
-                  DFSPs that could not quote ({result.errors.length})
+                  Providers that could not give a price ({result.errors.length})
                 </p>
                 <ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground">
                   {result.errors.map((e) => (
@@ -350,11 +351,11 @@ export function QuoteComparisonCard({
               </p>
             ) : null}
             <p className="mt-2 text-xs text-muted-foreground">
-              Compared {result.quotes.length + result.errors.length} DFSP(s) at{" "}
+              Compared {result.quotes.length + result.errors.length} provider(s) at{" "}
               {new Date(result.generated_at).toLocaleString()}.
               {result.currency === "NGN"
-                ? " Executing a quote re-requests fresh terms from the chosen DFSP at payout time."
-                : " Execution is NGN-only; this comparison is read-only."}
+                ? " Paying out asks the chosen provider for a fresh price first."
+                : " Only naira payouts can be sent; this comparison is for information."}
             </p>
           </div>
         ) : null}
@@ -394,22 +395,22 @@ export function ReconciliationCard({ orgSlug }: { orgSlug: string }) {
     <Card className="mt-6">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4" /> Payout reconciliation
+          <ShieldCheck className="h-4 w-4" /> Payout check
         </CardTitle>
         <CardDescription>
-          Ledger snapshot vs durable payout attempts, with computed checks.
+          Your balances compared with the payouts you have made, so nothing goes missing.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {unavailable ? (
           <p className="text-sm text-muted-foreground">
-            Reconciliation report unavailable ({unavailable}).
+            The payout check is not available just now.
           </p>
         ) : report === null ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : (
-          <div className="grid gap-4">
-            <div>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+            <div className="min-w-0">
               <p className="mb-2 text-sm font-medium">Checks</p>
               <ul className="grid gap-1.5">
                 {report.checks.map((c) => (
@@ -419,9 +420,9 @@ export function ReconciliationCard({ orgSlug }: { orgSlug: string }) {
                         c.severity === "warn" ? "warning" : "secondary"
                       }
                     >
-                      {c.severity}
+                      {c.severity === "warn" ? "Check" : "Note"}
                     </Badge>
-                    <span className="text-muted-foreground">{c.message}</span>
+                    <span className="text-muted-foreground">{plainCheck(c, report.payout_attempts.reserved_cents)}</span>
                   </li>
                 ))}
               </ul>
@@ -447,9 +448,7 @@ export function ReconciliationCard({ orgSlug }: { orgSlug: string }) {
                   ) : (
                     report.ledger.accounts.map((a) => (
                       <TableRow key={a.account}>
-                        <TableCell className="font-mono text-xs">
-                          {a.account}
-                        </TableCell>
+                        <TableCell>{ledgerAccountLabel(a.account)}</TableCell>
                         <TableCell>
                           {formatMoney(a.posted_net, "NGN")}
                         </TableCell>
@@ -465,13 +464,13 @@ export function ReconciliationCard({ orgSlug }: { orgSlug: string }) {
 
             <div>
               <p className="mb-2 text-sm font-medium">
-                Payout attempts by state (reserved in flight:{" "}
+                Payouts by status (set aside for payouts in progress:{" "}
                 {formatMoney(report.payout_attempts.reserved_cents, "NGN")})
               </p>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>State</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead>Count</TableHead>
                     <TableHead className="pr-2 text-right">Amount</TableHead>
                   </TableRow>
@@ -479,12 +478,12 @@ export function ReconciliationCard({ orgSlug }: { orgSlug: string }) {
                 <TableBody>
                   {report.payout_attempts.by_state.length === 0 ? (
                     <TableEmpty colSpan={3}>
-                      No payout attempts recorded yet.
+                      No payouts yet.
                     </TableEmpty>
                   ) : (
                     report.payout_attempts.by_state.map((r) => (
                       <TableRow key={r.state}>
-                        <TableCell className="font-medium">{r.state}</TableCell>
+                        <TableCell className="font-medium">{payoutStateLabel(r.state)}</TableCell>
                         <TableCell>{r.count}</TableCell>
                         <TableCell className="pr-2 text-right">
                           {formatMoney(r.amount_cents, "NGN")}
@@ -499,14 +498,14 @@ export function ReconciliationCard({ orgSlug }: { orgSlug: string }) {
             {report.payout_attempts.in_flight.length > 0 ? (
               <div>
                 <p className="mb-2 text-sm font-medium">
-                  In-flight attempts (oldest first)
+                  Payouts in progress (oldest first)
                 </p>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Payout</TableHead>
-                      <TableHead>State</TableHead>
-                      <TableHead>DFSP</TableHead>
+                      <TableHead>Reference</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Provider</TableHead>
                       <TableHead>Amount</TableHead>
                       <TableHead className="pr-2 text-right">
                         Created
@@ -516,16 +515,14 @@ export function ReconciliationCard({ orgSlug }: { orgSlug: string }) {
                   <TableBody>
                     {report.payout_attempts.in_flight.map((a) => (
                       <TableRow key={a.payout_id}>
-                        <TableCell className="font-mono text-xs">
-                          {a.payout_id}
-                        </TableCell>
-                        <TableCell>{a.state}</TableCell>
+                        <TableCell className="text-xs">{shortRef(a.payout_id)}</TableCell>
+                        <TableCell>{payoutStateLabel(a.state)}</TableCell>
                         <TableCell>
                           {a.dfsp_fsp_id ? (
                             <Badge variant="secondary">{a.dfsp_fsp_id}</Badge>
                           ) : (
                             <span className="text-xs text-muted-foreground">
-                              legacy rail
+                              Standard transfer
                             </span>
                           )}
                         </TableCell>
@@ -552,4 +549,21 @@ export function ReconciliationCard({ orgSlug }: { orgSlug: string }) {
       </CardContent>
     </Card>
   );
+}
+
+/** 2027-01-01: the payments service's check messages are written for engineers; say them plainly by their id. */
+function plainCheck(c: ReconCheck, reservedCents: number): string {
+  const count = Number((c.message.match(/^(\d+)/) ?? [])[1] ?? 0);
+  switch (c.id) {
+    case "pending_approvals":
+      return `${count} payout(s) waiting for your approval. The money is set aside; nothing is sent until you approve.`;
+    case "unknown_attempts":
+      return `${count} payout(s) have no final answer from the bank yet. They are checked again automatically; contact support if this stays.`;
+    case "reserved_within_pending":
+      return c.severity === "warn"
+        ? "The money set aside for payouts is more than your pending revenue. Please contact support."
+        : `Payouts in progress hold ${formatMoney(reservedCents, "NGN")} of your pending revenue, as expected.`;
+    default:
+      return c.message.replace(/\s*\([^)]*\/v1\/[^)]*\)/g, "").replace(/\btenant\b/g, "business");
+  }
 }

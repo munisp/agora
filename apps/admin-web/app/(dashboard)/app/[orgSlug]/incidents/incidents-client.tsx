@@ -334,7 +334,7 @@ export function IncidentsClient({
 
       <Card className="mt-6">
         <CardHeader>
-          <CardTitle>Dispatch endpoints</CardTitle>
+          <CardTitle>Where incident reports are sent</CardTitle>
         </CardHeader>
         <CardContent>
           {endpoints.length > 0 ? (
@@ -365,8 +365,8 @@ export function IncidentsClient({
             </ul>
           ) : (
             <p className="mb-4 text-sm text-muted-foreground">
-              No dispatch endpoints configured — dispatched incidents go
-              nowhere until one is added.
+              No address added yet — incident reports are not sent anywhere
+              until you add one.
             </p>
           )}
           <form onSubmit={addEndpoint} className="flex flex-wrap items-end gap-3">

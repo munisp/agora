@@ -159,8 +159,8 @@ export function PublicSiteClient({ orgSlug }: { orgSlug: string }) {
         <ErrorNote message="No site configured yet — saving this form will provision one." />
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+        <div className="min-w-0 space-y-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -334,9 +334,8 @@ export function PublicSiteClient({ orgSlug }: { orgSlug: string }) {
                   placeholder="book.acme-wellness.com"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Note only — point the DNS record at your gateway and map the
-                  host to <span className="font-mono">/p/{form.site_slug || orgSlug}</span>{" "}
-                  in APISIX (see docs/security/roles.md → white-label setup).
+                  For your records only — to use your own web address, ask
+                  our support team to connect it to your booking page.
                 </p>
               </div>
             </CardContent>
@@ -350,7 +349,7 @@ export function PublicSiteClient({ orgSlug }: { orgSlug: string }) {
               <div>
                 <p className="text-sm font-medium">Published</p>
                 <p className="text-xs text-muted-foreground">
-                  While unpublished, /p/{form.site_slug || orgSlug} returns 404.
+                  While it is not published, customers who open the page see a &ldquo;not found&rdquo; message.
                 </p>
               </div>
               <button
@@ -373,7 +372,7 @@ export function PublicSiteClient({ orgSlug }: { orgSlug: string }) {
               </CardTitle>
               <CardDescription>
                 Paste this snippet into any page to load the booking + chat
-                widget in an iframe. See docs/embedding.md for options.
+                window on your own website.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -400,7 +399,7 @@ export function PublicSiteClient({ orgSlug }: { orgSlug: string }) {
         </div>
 
         {/* Live preview of the published page */}
-        <Card className="sticky top-6 h-fit overflow-hidden">
+        <Card className="h-fit min-w-0 overflow-hidden lg:sticky lg:top-6">
           <CardHeader className="flex-row items-center justify-between space-y-0">
             <div>
               <CardTitle>Live preview</CardTitle>

@@ -72,6 +72,10 @@ def apply(session: Any, visitor: "Visitor | None") -> None:
     session.claimed_phone = session.claimed_phone or visitor.phone
     session.caller_email = getattr(session, "caller_email", None) or visitor.email
     session.visitor_form = True
+    if getattr(session, "text_chat", False) and visitor.phone and not getattr(session, "confirmed_phone", None):
+        # 2027-01-01: a number typed into the form needs no read-back (that exists to catch a misheard number on a
+        # call): the first booking with this number counts as confirmed, so the chat does not ask for it again.
+        session.pending_phone = visitor.phone
 
 
 def from_session(session: Any) -> dict[str, str] | None:

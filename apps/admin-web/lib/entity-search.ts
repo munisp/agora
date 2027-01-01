@@ -105,7 +105,7 @@ export function describeEntityChips(
   if (state.q.trim()) chips.push({ key: "q", label: `"${state.q.trim()}"` });
   for (const sel of descriptor.selects) {
     const value = state.filters[sel.key];
-    if (value) chips.push({ key: sel.key, label: `${sel.label}: ${value}` });
+    if (value) chips.push({ key: sel.key, label: `${sel.label}: ${optionLabel(value)}` });
   }
   if (descriptor.dateField) {
     if (state.fromTs) chips.push({ key: "fromTs", label: `From: ${state.fromTs}` });
@@ -180,8 +180,22 @@ export const LEAD_CHANNEL_OPTIONS = [
 
 export const CONTACT_SOURCE_OPTIONS = ["manual", "booking", "crm", "twenty", "import"] as const;
 
+/** 2027-01-01: plain labels for the filter values (the lists showed raw codes such as "ussd", "qr", "twenty"). */
+const OPTION_LABELS: Record<string, string> = {
+  voice: "Phone call", chat: "Website chat", web: "Website", api: "Partner system", pending: "Pending",
+  confirmed: "Confirmed", rescheduled: "Rescheduled", cancelled: "Cancelled", no_show: "Did not attend",
+  completed: "Completed", new: "New", contacted: "Contacted", qualified: "Qualified", converted: "Became a customer",
+  lost: "Lost", whatsapp: "WhatsApp", telegram: "Telegram", sms: "Text message", webhook: "Connected app",
+  ussd: "USSD code", qr: "QR code", promo: "Promo code", field: "Field team", manual: "Added by hand",
+  booking: "From a booking", crm: "CRM", twenty: "CRM", import: "Imported",
+};
+
 function toOptions(values: readonly string[]): EntitySelectOption[] {
-  return values.map((v) => ({ value: v, label: v.replace(/_/g, " ") }));
+  return values.map((v) => ({ value: v, label: OPTION_LABELS[v] ?? v.replace(/_/g, " ") }));
+}
+
+export function optionLabel(value: string): string {
+  return OPTION_LABELS[value] ?? value.replace(/_/g, " ");
 }
 
 export const BOOKINGS_DESCRIPTOR: EntityDescriptor = {

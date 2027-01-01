@@ -21,6 +21,7 @@ import {
 import { useToast } from "@/components/ui/toast";
 import { formatMoney, titleCase, listFrom } from "@/lib/utils";
 import { DEFAULT_CURRENCY } from "@/lib/utils";
+import { shortRef } from "@/lib/plain-words";
 import type {
   AccountBalance,
   Beneficiary,
@@ -207,8 +208,8 @@ export function BillingClient({ orgSlug }: { orgSlug: string }) {
             : "Payout requested",
         description:
           payout.status === "pending_approval"
-            ? `${formatMoney(payout.amount_cents ?? amountCents, payout.currency ?? currency)} is above the approval threshold — an owner must approve it below before any money moves.`
-            : `${formatMoney(payout.amount_cents ?? amountCents, payout.currency ?? currency)} · status ${payout.status ?? "requested"}. Settlement runs over the Mojaloop rails.`,
+            ? `${formatMoney(payout.amount_cents ?? amountCents, payout.currency ?? currency)} is a large payout, so an owner must approve it below before any money moves.`
+            : `${formatMoney(payout.amount_cents ?? amountCents, payout.currency ?? currency)} is on its way to the account you chose.`,
         variant: "success",
       });
       await load();
@@ -231,7 +232,7 @@ export function BillingClient({ orgSlug }: { orgSlug: string }) {
       await api.post(`/api/payments/v1/payouts/${encodeURIComponent(id)}/approve`, {});
       toast({
         title: "Payout approved",
-        description: "The rail transfer now runs over the Mojaloop rails.",
+        description: "The money is now on its way to the account.",
         variant: "success",
       });
       setPendingPayouts((p) => p.filter((x) => x.id !== id));
@@ -288,8 +289,8 @@ export function BillingClient({ orgSlug }: { orgSlug: string }) {
                     <span className="font-medium">
                       {formatMoney(p.amount_cents, p.currency ?? currency)}
                     </span>
-                    <span className="ml-2 font-mono text-xs text-muted-foreground">
-                      {p.id}
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      Reference {shortRef(p.id)}
                     </span>
                   </div>
                   <Button
@@ -304,19 +305,22 @@ export function BillingClient({ orgSlug }: { orgSlug: string }) {
               ))}
             </ul>
           )}
+          {/* 2027-01-01: approving by a typed payout id was a developer tool; it stays available, folded away. */}
+          <details className="text-sm">
+          <summary className="cursor-pointer text-muted-foreground">Approve a payout by its full reference</summary>
           <form
             onSubmit={(e) => {
               e.preventDefault();
               const id = manualPayoutId.trim();
               if (id) void approvePayout(id);
             }}
-            className="flex flex-wrap items-end gap-3"
+            className="mt-3 flex flex-wrap items-end gap-3"
           >
             <div className="grid min-w-64 flex-1 gap-1.5">
-              <Label htmlFor="approve-payout-id">Payout id</Label>
+              <Label htmlFor="approve-payout-id">Payout reference</Label>
               <Input
                 id="approve-payout-id"
-                placeholder="uuid of a pending_approval payout"
+                placeholder="The full reference from the payout e-mail"
                 value={manualPayoutId}
                 onChange={(e) => setManualPayoutId(e.target.value)}
               />
@@ -326,9 +330,10 @@ export function BillingClient({ orgSlug }: { orgSlug: string }) {
               variant="outline"
               disabled={approveBusyId !== null || !manualPayoutId.trim()}
             >
-              Approve by id
+              Approve
             </Button>
           </form>
+          </details>
         </CardContent>
       </Card>
 
@@ -375,7 +380,7 @@ export function BillingClient({ orgSlug }: { orgSlug: string }) {
               {balance ? formatMoney(balance.paid_out_cents, currency) : "—"}
             </p>
             <p className="text-xs text-muted-foreground">
-              Settled via Mojaloop rails
+              Sent to your registered accounts
             </p>
           </CardContent>
         </Card>
@@ -604,8 +609,8 @@ function RecommendationsCard({ orgSlug }: { orgSlug: string }) {
       <CardContent>
         {unavailable ? (
           <p className="text-sm text-muted-foreground">
-            Recommendations are not available right now ({unavailable}). They
-            appear once the lakehouse revenue-intelligence job has run.
+            Recommendations are not available right now. They appear once
+            your booking and payment history has been analysed.
           </p>
         ) : recs === null ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
@@ -623,15 +628,14 @@ function RecommendationsCard({ orgSlug }: { orgSlug: string }) {
             <TableBody>
               {recs.length === 0 ? (
                 <TableEmpty colSpan={5}>
-                  No recommendations yet — they are generated from your booking
-                  and payment history once enough data has landed in the
-                  lakehouse.
+                  No recommendations yet — they are made from your booking and
+                  payment history once there is enough of it.
                 </TableEmpty>
               ) : (
                 recs.map((r) => (
                   <TableRow key={r.offering_id}>
                     <TableCell className="font-medium">
-                      {r.offering_name ?? r.offering_id}
+                      {r.offering_name ?? (r.offering_id === "unknown" || !r.offering_id ? "All services" : "A service no longer listed")}
                     </TableCell>
                     <TableCell>×{r.peak_hour_multiplier.toFixed(2)}</TableCell>
                     <TableCell>{r.suggested_deposit_pct}%</TableCell>

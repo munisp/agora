@@ -591,6 +591,20 @@ def _rfc3339(value: str, tz_name: str | None) -> str:
     return dt.isoformat()
 
 
+def _spoken_when(starts_at: str, tz_name: str | None) -> str:
+    """'Tuesday 5 January 2027 at 11:00 am' in the business's time zone ("" when unparseable)."""
+    from zoneinfo import ZoneInfo
+
+    try:
+        dt = datetime.fromisoformat(str(starts_at).replace("Z", "+00:00"))
+        if dt.tzinfo is not None:
+            dt = dt.astimezone(ZoneInfo(tz_name or "UTC"))
+    except Exception:  # noqa: BLE001
+        return ""
+    hour = dt.hour % 12 or 12
+    return f"{dt.strftime('%A')} {dt.day} {dt.strftime('%B %Y')} at {hour}:{dt.minute:02d} {'am' if dt.hour < 12 else 'pm'}"
+
+
 def _past_window_note(to_iso: str, tz_name: str | None, now: datetime | None = None) -> str | None:
     """A note when the requested window ends before today in the business's time zone, else None."""
     from zoneinfo import ZoneInfo
@@ -1030,7 +1044,8 @@ class ToolLayer:
                 "phone": confirmed,
                 "contact_name": contact_name or self._session.caller_name or "",
                 "email": email or "",
-                "source": "voice",
+                # 2027-01-01: a typed chat's booking is labelled chat, not voice (booking-service commandSource)
+                "source": "chat" if getattr(self._session, "text_chat", False) else "voice",
                 "conversation_id": self._session.conversation_id,
             },
         )
@@ -1043,9 +1058,14 @@ class ToolLayer:
         if email:
             detail["email"] = email
         await self._emit_tool_event("book_appointment", "accepted", detail)
+        # 2027-01-01: say the booked day and time in words, so the reply names exactly what was booked (a Yorùbá chat
+        # asked for 11:00 and was told 11:15 with no reason).
+        when = _spoken_when(starts_at, self._ctx.timezone)
         return {
             "status": "accepted",
-            "message": "Booking request accepted and queued for confirmation.",
+            "message": ("Booking request accepted and queued for confirmation"
+                        + (f" for {when}. Tell them exactly this day and time; if it is not the time they asked for, "
+                           "say so and why." if when else ".")),
             "command_id": event_id,
             "offering_id": offering_id,
             "team_member_id": team_member_id,

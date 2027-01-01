@@ -347,9 +347,8 @@ export function VoicesClient({
               <AudioLines className="h-4 w-4" /> Voice catalog
             </CardTitle>
             <CardDescription>
-              Providers and voices reported by the voice runtime (GET
-              /voice/voices). Unavailable providers are shown for reference —
-              configure them and refresh.
+              The voices your receptionist can speak with. Voices that are
+              not switched on yet are shown for reference.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -409,8 +408,8 @@ export function VoicesClient({
               <Play className="h-4 w-4" /> Preview a voice
             </CardTitle>
             <CardDescription>
-              Synthesize a short sample through the same fallback chain the
-              voice agent uses (POST /voice/tts-preview).
+              Hear a short sample spoken the same way your receptionist
+              speaks on calls.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">

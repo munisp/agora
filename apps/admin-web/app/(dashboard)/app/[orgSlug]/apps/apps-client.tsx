@@ -187,7 +187,7 @@ export function AppsClient({
     <div className="max-w-6xl">
       <PageHeader
         title="Apps"
-        description="The Agora app catalog for this organisation — provision apps, toggle them on or off, and edit their per-tenant configuration. Disabling an app always retains its data."
+        description="The Agora apps for your business — add them, switch them on or off, and change their settings. Switching an app off always keeps its data."
         actions={
           <Button
             variant="outline"
