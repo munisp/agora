@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import claim_guard
 from . import metrics
 from . import visitor as visitor_mod
 from .async_tools import AsyncToolRunner, ToolAckPolicy
@@ -87,7 +88,13 @@ CHAT_TEXT_ADDENDUM = (
     "- This is a typed chat on the website, not a phone call: the customer reads your replies. Write phone numbers, "
     "emails, dates and amounts normally (for example 0803 555 1212, kemi.ojo@gmail.com, Tuesday 24 November at "
     "9:00 am) — never spell digits out as words and never say \"dot\" or \"at\" for an email. When confirming "
-    "details, list them once in that written form. Never mention a call, the line, hearing or speaking."
+    "details, list them once in that written form. Never mention a call, the line, hearing or speaking.\n"
+    "- Say that something is done (booked, saved, recorded, sent, arranged) ONLY after the tool for it answered with "
+    "success in this chat: book_appointment for an appointment, save_caller_details for their details, "
+    "send_whatsapp_confirmation for a WhatsApp. Before that, say what you are about to do and ask them to confirm.\n"
+    "- When they give or confirm their details, or ask you to keep them on file or have someone contact them, call "
+    "save_caller_details with them (name, phone, email) before saying they are saved.\n"
+    "- The details under VISITOR DETAILS are already given: never ask for them again. An e-mail is optional."
 )
 
 # 2026-11-26: how a person shares a document depends on the channel; said outright so the model never improvises
@@ -157,6 +164,88 @@ class ChatService:
             timeout_s=settings.tool_timeout_s,
             ack_grace_ms=settings.tool_ack_grace_ms,
         )
+        # 2027-01-01: the web chat's upload jobs (app/documents.py, set by control_plane after the routes are wired).
+        # A file shared before the chat's first message has no conversation yet; the widget names those jobs on its
+        # next message and they are attached to the session here.
+        self.document_jobs: dict[str, dict[str, Any]] | None = None
+
+    def _adopt_documents(self, session: SessionState, tenant_id: str, job_ids: list[str] | None) -> None:
+        if not job_ids or self.document_jobs is None:
+            return
+        from .documents import adopt_jobs
+
+        adopted = adopt_jobs(self.document_jobs, session, tenant_id, job_ids)
+        if adopted:
+            log.info("documents attached to chat", conversation_id=session.conversation_id, count=adopted)
+
+    async def _finish_reply(
+        self, session: SessionState, tool_layer: ToolLayer, history: list[dict[str, Any]], reply: str,
+        trace: list[dict[str, Any]],
+    ) -> tuple[str, list[dict[str, Any]]]:
+        """2027-01-01: the reply may only say an action is done when a tool really did it (app/claim_guard.py), and
+        there is always a reply (an empty answer after tool calls showed the widget's error message)."""
+        done = set(getattr(session, "done_actions", None) or []) | claim_guard.actions_done(trace)
+        bad = claim_guard.unbacked(reply, done)
+        if "details" in bad:
+            # The model said it saved the details: do it for real when the chat knows a name and a number.
+            name = (getattr(session, "caller_name", None) or "").strip()
+            phone = (session.confirmed_phone or session.claimed_phone or "").strip()
+            if name and phone:
+                result = await tool_layer.save_caller_details(name, phone, getattr(session, "caller_email", None))
+                trace.append({"tool": "save_caller_details", "arguments": {"name": name, "phone": phone}, "result": result,
+                              "auto": True})
+                if claim_guard.actions_done([trace[-1]]):
+                    done.add("details")
+                    bad.discard("details")
+        if bad & {"booking", "details"}:
+            log.info("reply claimed an action no tool did; asking again", conversation_id=session.conversation_id,
+                     claims=sorted(bad))
+            mark = len(history)
+            history.append({"role": "assistant", "content": reply})
+            history.append({"role": "system", "content": claim_guard.correction_message(bad & {"booking", "details"})})
+            try:
+                retry, retry_trace = await run_tool_loop(
+                    self._llm, messages=history, tools=tool_layer.schemas(),
+                    dispatch=self._tool_runner.wrap_dispatch(tool_layer.dispatch),
+                )
+            except Exception as exc:  # noqa: BLE001 - the guard never breaks a turn
+                log.warning("claim re-ask failed", error=str(exc)[:200])
+                retry, retry_trace = "", []
+            # the draft and the note are not part of the conversation; the real tool calls (if any) stay
+            del history[mark:mark + 2]
+            trace.extend(retry_trace)
+            done |= claim_guard.actions_done(retry_trace)
+            retry = clean_reply(retry, retry_trace)
+            reply = retry if retry.strip() else reply
+            bad = claim_guard.unbacked(reply, done)
+            for action in sorted(bad & {"booking", "details"}):
+                reply = claim_guard.strip_claims(reply, {action}) or claim_guard.FALLBACK[action]
+                if claim_guard.unbacked(reply, done) & {action}:
+                    reply = claim_guard.FALLBACK[action]
+            bad = claim_guard.unbacked(reply, done)
+        if "whatsapp" in bad:
+            reply = claim_guard.strip_claims(reply, {"whatsapp"})
+        if not reply.strip():
+            reply = await self._reply_after_tools(history, trace)
+        session.done_actions = sorted(done)
+        return reply, trace
+
+    async def _reply_after_tools(self, history: list[dict[str, Any]], trace: list[dict[str, Any]]) -> str:
+        """The model ended the turn without a word (seen after two tool calls): ask once more without tools, then fall
+        back to a short, kind line instead of nothing."""
+        try:
+            text = await self._llm.complete(history + [{
+                "role": "system",
+                "content": "Now reply to the customer in one or two short sentences, based on the tool results above. "
+                           "Say only what the results confirm.",
+            }])
+        except Exception as exc:  # noqa: BLE001
+            log.warning("reply-after-tools failed", error=str(exc)[:200])
+            text = ""
+        text = clean_reply(text, None)
+        if text and not (claim_guard.claims(text) - claim_guard.actions_done(trace)):
+            return text
+        return claim_guard.EMPTY_REPLY_FALLBACK
 
     async def _prepare_turn(
         self,
@@ -171,6 +260,7 @@ class ChatService:
         trusted_resume: bool = False,
         pin_identity: str | None = None,
         pinned_name: str | None = None,
+        document_jobs: list[str] | None = None,
     ) -> tuple[SessionState, ToolLayer, list[dict[str, Any]]]:
         """Shared turn setup for the buffered and SSE streaming chat paths
         (SPEC-W3 §3): session, tenant context, multi-agent routing, tool
@@ -211,6 +301,7 @@ class ChatService:
         # 2026-11-21: the public page's pre-chat form (name/phone/email, self-reported; app/visitor.py).
         visitor_mod.apply(session, visitor)
         ctx = await fetch_tenant_context(self._dapr, self._settings, site_slug)
+        self._adopt_documents(session, str(ctx.tenant_id or ""), document_jobs)
 
         # Wave 5 #8 A/B prompt testing: swap the tenant persona for the
         # eval candidate. Hard-gated by EVAL_PERSONA_OVERRIDE (default off).
@@ -482,8 +573,10 @@ class ChatService:
         pin_verified_identity: str | None = None,
         visitor: Any = None,
         pinned_name: str | None = None,
+        document_jobs: list[str] | None = None,
     ) -> dict[str, Any]:
         session, tool_layer, history = await self._prepare_turn(
+            document_jobs=document_jobs,
             trusted_resume=bool(pin_verified_identity),
             pin_identity=pin_verified_identity,
             pinned_name=pinned_name,
@@ -536,6 +629,7 @@ class ChatService:
         )
         reply = clean_reply(reply, trace)
         _strip_turn_knowledge(history)
+        reply, trace = await self._finish_reply(session, tool_layer, history, reply, trace)
         history.append({"role": "assistant", "content": reply})
         # SPEC-W82 A3 (outbound translation): the caller-visible reply is
         # translated en -> active_language; the HISTORY keeps the English
@@ -610,6 +704,7 @@ class ChatService:
         session_secret: str | None = None,
         persona_override: str | None = None,
         visitor: Any = None,
+        document_jobs: list[str] | None = None,
     ):
         """SSE streaming chat (SPEC-W3 §3): async generator of event dicts.
 
@@ -628,6 +723,7 @@ class ChatService:
             session_secret=session_secret,
             persona_override=persona_override,
             visitor=visitor,
+            document_jobs=document_jobs,
         )
         # 2026-11-23: staff own this chat (human inbox): record the message, stay quiet, tell the widget.
         human = await self._human_reply(session, tool_layer, message)
@@ -644,6 +740,10 @@ class ChatService:
 
             reply = ""
             trace: list[dict[str, Any]] = []
+            # 2027-01-01: once the text streaming in claims an action no tool has done ("I have booked..."), the rest
+            # of it is held back; the checked reply then replaces it in the done frame (see _finish_reply).
+            done_so_far = set(getattr(session, "done_actions", None) or [])
+            round_text, holding, streamed_all = "", False, ""
             async for event in run_tool_loop_stream(
                 self._llm,
                 messages=history,
@@ -653,10 +753,17 @@ class ChatService:
             ):
                 kind = event["type"]
                 if kind == "delta":
-                    yield {"delta": event["text"]}
+                    round_text += event["text"]
+                    if not holding and claim_guard.unbacked(round_text, done_so_far):
+                        holding = True
+                    if not holding:
+                        streamed_all += event["text"]
+                        yield {"delta": event["text"]}
                 elif kind == "ack":
                     yield {"ack": event["text"], "tool": event["tool"]}
                 elif kind == "tool":
+                    done_so_far |= claim_guard.actions_done([event])
+                    round_text, holding = "", False
                     yield {
                         "tool_call": {
                             "tool": event["tool"],
@@ -667,9 +774,10 @@ class ChatService:
                     reply = event["text"]
                     trace = event["trace"]
 
-            streamed = reply
+            streamed = streamed_all  # what the widget shows so far; the done frame replaces it when the reply differs
             reply = clean_reply(reply, trace)
             _strip_turn_knowledge(history)
+            reply, trace = await self._finish_reply(session, tool_layer, history, reply, trace)
             history.append({"role": "assistant", "content": reply})
             # SPEC-W82 A3 (outbound translation, SSE path): the deltas already
             # streamed in English, so the translated reply rides the terminal

@@ -261,6 +261,35 @@ def verdict_summary(kind: str, verdict: str, reasons: list[str]) -> str:
 TenantResolver = Callable[[str], Awaitable[str]]  # site_slug -> tenant uuid
 
 
+_JOB_INTERNAL = ("created_at", "tenant_id", "session_id")
+
+
+def adopt_jobs(jobs: dict[str, dict[str, Any]], session: Any, tenant_id: str, job_ids: list[str]) -> int:
+    """Attach web-chat upload jobs to a chat session (2027-01-01). A file shared before the chat's first message had no
+    conversation to land on, so the receptionist later said no document had been received. Only jobs of the same
+    business that no other conversation has claimed are attached (job ids are unguessable 128-bit tokens held by the
+    browser that uploaded them). Returns how many were attached."""
+    attached = 0
+    for job_id in list(dict.fromkeys(str(j) for j in job_ids if j))[:10]:
+        job = jobs.get(job_id)
+        if job is None or str(job.get("tenant_id") or "") != str(tenant_id or ""):
+            continue
+        if job.get("session_id") not in (None, "", session.conversation_id):
+            continue
+        job["session_id"] = session.conversation_id
+        entry = {"job_id": job_id, "channel": "web", "shared_at": job.get("created_at") or time.time()}
+        entry.update({k: job.get(k) for k in ("status", "document_id", "kind", "validation_verdict", "validation_reasons")
+                      if job.get(k) is not None})
+        for existing in session.shared_documents:
+            if existing.get("job_id") == job_id:
+                existing.update(entry)
+                break
+        else:
+            session.shared_documents.append(entry)
+        attached += 1
+    return attached
+
+
 def wire_document_routes(
     app: FastAPI,
     *,
@@ -365,7 +394,10 @@ def wire_document_routes(
                    channel: str, session_id: str | None) -> str:
         _prune_jobs()
         job_id = uuid.uuid4().hex
-        jobs[job_id] = {"status": "processing", "kind": kind, "created_at": time.time()}
+        # tenant_id / session_id are internal (never returned by the poll); session_id may be filled in later by
+        # adopt_jobs when the file was shared before the chat had a conversation.
+        jobs[job_id] = {"status": "processing", "kind": kind, "created_at": time.time(), "tenant_id": tenant_id,
+                        "session_id": session_id}
 
         async def run() -> None:
             try:
@@ -383,8 +415,9 @@ def wire_document_routes(
                 done = {"status": "failed", "kind": kind,
                         "summary": "Sorry, I couldn't read that document. Please try again, or send a clearer copy."}
             jobs[job_id] = {**jobs.get(job_id, {}), **done}
-            if session_id:
-                await _update_session_entry(session_id, job_id, {
+            sid = jobs[job_id].get("session_id") or session_id
+            if sid:
+                await _update_session_entry(sid, job_id, {
                     k: done.get(k) for k in ("status", "document_id", "kind", "validation_verdict", "validation_reasons")
                 } | {"channel": channel, "shared_at": time.time()})
 
@@ -407,7 +440,7 @@ def wire_document_routes(
         job = jobs.get(job_id)
         if job is None:
             raise HTTPException(status_code=404, detail="job not found")
-        return {k: v for k, v in job.items() if k != "created_at"} | {"job_id": job_id}
+        return {k: v for k, v in job.items() if k not in _JOB_INTERNAL} | {"job_id": job_id}
 
     async def _attach_to_session(session_id: str, entry: dict[str, Any]) -> bool:
         """Append the shared-document ref to the session (fail-open on

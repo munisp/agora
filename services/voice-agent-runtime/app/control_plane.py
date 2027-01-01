@@ -104,6 +104,9 @@ class SessionRequest(BaseModel):
     visitor: Visitor | None = None
 
 
+CHAT_ERROR_REPLY = "Sorry, something went wrong on my side. Could you send that again in a moment?"
+
+
 class ChatRequest(BaseModel):
     site_slug: str = Field(min_length=1)
     message: str = Field(min_length=1)
@@ -118,6 +121,9 @@ class ChatRequest(BaseModel):
     session_secret: str | None = None
     # 2026-11-21: the pre-chat form (name/phone/email, self-reported; app/visitor.py).
     visitor: Visitor | None = None
+    # 2027-01-01: upload job ids of files the visitor shared before the chat had a conversation (app/documents.py
+    # adopt_jobs attaches them to this conversation).
+    document_jobs: list[str] = Field(default_factory=list, max_length=10)
     # SPEC-W3 §3: stream=true switches the response to text/event-stream.
     stream: bool = False
     # Wave 5 #8 A/B prompt testing: candidate persona for eval/ab_test.py.
@@ -284,6 +290,7 @@ def create_app(
         sessions=sessions,
         tenant_resolver=_document_tenant_resolver,
     )
+    chat_service.document_jobs = getattr(app.state, "document_jobs", None)
 
     if chat_end is not None:
 
@@ -612,11 +619,14 @@ def create_app(
                         conversation_id=req.conversation_id,
                         session_secret=session_secret,
                         visitor=req.visitor,
+                        document_jobs=req.document_jobs,
                     ):
                         yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
                 except Exception as exc:  # noqa: BLE001
                     log.warning("chat stream failed", site_slug=req.site_slug, error=str(exc))
-                    yield f"data: {json.dumps({'error': str(exc)})}\n\n"
+                    # 2027-01-01: the visitor always gets a reply, never a raw error (the widget showed "service
+                    # unreachable"); the error stays in the log.
+                    yield f"data: {json.dumps({'done': True, 'reply': CHAT_ERROR_REPLY, 'error': 'chat_failed'})}\n\n"
 
             return StreamingResponse(
                 event_source(),
@@ -633,6 +643,7 @@ def create_app(
                 channel=req.channel,
                 pin_verified_identity=pin,
                 visitor=req.visitor,
+                document_jobs=req.document_jobs,
                 pinned_name=(req.contact_name or "").strip() or None if pin else None,
             )
         except Exception as exc:  # noqa: BLE001

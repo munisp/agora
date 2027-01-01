@@ -120,6 +120,9 @@ class SessionState:
     # {document_id, kind, validation_verdict, validation_reasons, channel,
     #  shared_at}. Additive; the agent reads it to speak the verdict.
     shared_documents: list[dict] = field(default_factory=list)
+    # 2027-01-01: actions that really happened in this conversation (a tool returned success), so the receptionist's
+    # reply can be checked against them (app/claim_guard.py): "booking", "details", "whatsapp".
+    done_actions: list[str] = field(default_factory=list)
     created_at: float = field(default_factory=time.time)
     touched_at: float = field(default_factory=time.time)
 
@@ -202,6 +205,7 @@ class SessionState:
             "channel": self.channel,
             "resolved_agent_id": self.resolved_agent_id,
             "shared_documents": [dict(d) for d in self.shared_documents],
+            "done_actions": list(self.done_actions),
             "created_at": self.created_at,
             "touched_at": self.touched_at,
         }
@@ -251,6 +255,8 @@ class SessionState:
             if isinstance(docs, list)
             else []
         )
+        done = data.get("done_actions")
+        session.done_actions = [x for x in done if isinstance(x, str)] if isinstance(done, list) else []
         for key in ("created_at", "touched_at"):
             value = data.get(key)
             if isinstance(value, (int, float)):

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Maximize2, MessageCircle, Minimize2, Paperclip, Send, X } from "lucide-react";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useVisitor, VisitorForm } from "@/components/visitor-form";
 import { cn } from "@/lib/utils";
 import type { ChatResponse } from "@/lib/types";
@@ -130,6 +130,11 @@ function persistSession(
  * Returns null when the runtime does not honour streaming (older deploys or
  * the request was rejected), so the caller can fall back to request/response.
  */
+/** 2027-01-01: what the visitor sees when a reply is empty or the chat cannot be reached. */
+const GENTLE_FALLBACK = "Sorry, I missed that. Could you say it again, please?";
+const GENTLE_ERROR =
+  "Sorry, I'm having trouble replying just now. Please try again in a moment, or use the booking form on this page.";
+
 async function sendStreaming(
   payload: Record<string, unknown>,
   sessionSecret: string | undefined,
@@ -264,6 +269,9 @@ export function ChatWidget({
   const [pendingFile, setPendingFile] = React.useState<File | null>(null);
   const [pendingKind, setPendingKind] = React.useState<ChatDocKind>("document");
   const [uploading, setUploading] = React.useState(false);
+  // 2027-01-01: files shared before the chat has a conversation; their job ids ride the next message so the
+  // receptionist knows about them (it said "I haven't received any payslips" after two uploads).
+  const unattachedJobs = React.useRef<string[]>([]);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
 
@@ -360,6 +368,7 @@ export function ChatWidget({
       }
       const result = (await res.json()) as DocumentUploadResult;
       if (result.status === "processing" && result.job_id) {
+        if (!conversationId) unattachedJobs.current = [...unattachedJobs.current, result.job_id].slice(-10);
         // Accepted: say so now, then post the verdict when the read is done.
         setTurns((t) => [...t, { role: "user", text: `Attached: ${file.name}` }, { role: "agent", text: result.summary }]);
         setPendingFile(null);
@@ -412,7 +421,9 @@ export function ChatWidget({
       // K15(b): resume credential in the body (current runtime contract).
       session_secret: sessionSecret,
       ...(visitor ? { visitor } : {}),
+      ...(unattachedJobs.current.length ? { document_jobs: unattachedJobs.current } : {}),
     };
+    const sentJobs = unattachedJobs.current;
     try {
       // 1. Streaming path: append an empty agent turn and fill it as deltas arrive.
       let streamedIdx = -1;
@@ -429,6 +440,7 @@ export function ChatWidget({
       });
 
       if (streamed) {
+        if (sentJobs.length) unattachedJobs.current = unattachedJobs.current.filter((j) => !sentJobs.includes(j));
         if (streamed.conversationId || streamed.sessionSecret) {
           rememberSession(
             streamed.conversationId ?? conversationId,
@@ -438,9 +450,11 @@ export function ChatWidget({
         if (streamed.escalated || streamed.human) setWithStaff(true);
         if (streamed.human) return; // a person is answering; their reply arrives through the poll
         if (!streamed.reply) {
-          // Stream ended without content — drop the placeholder turn.
-          setTurns((t) => t.filter((_, i) => i !== streamedIdx));
-          throw new Error("empty stream");
+          // 2027-01-01: the stream ended without a word. Say something kind instead of an error message.
+          setTurns((t) => [
+            ...t.filter((_, i) => i !== streamedIdx),
+            { role: "agent", text: GENTLE_FALLBACK },
+          ]);
         }
         return;
       }
@@ -452,17 +466,13 @@ export function ChatWidget({
         undefined,
         sessionSecret ? { "x-session-secret": sessionSecret } : undefined,
       );
+      if (sentJobs.length) unattachedJobs.current = unattachedJobs.current.filter((j) => !sentJobs.includes(j));
       rememberSession(res.conversation_id, res.session_secret ?? sessionSecret);
       if (res.escalated || res.human) setWithStaff(true);
-      if (!res.human) setTurns((t) => [...t, { role: "agent", text: res.reply }]);
-    } catch (err) {
-      setTurns((t) => [
-        ...t,
-        {
-          role: "agent",
-          text: `Sorry, I can't respond right now (${err instanceof ApiError ? err.message : "service unreachable"}). Please use the booking form.`,
-        },
-      ]);
+      if (!res.human) setTurns((t) => [...t, { role: "agent", text: res.reply || GENTLE_FALLBACK }]);
+    } catch {
+      // No technical detail for the visitor (it showed "service unreachable"); the booking form stays open to them.
+      setTurns((t) => [...t, { role: "agent", text: GENTLE_ERROR }]);
     } finally {
       setSending(false);
     }
