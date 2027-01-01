@@ -160,7 +160,7 @@ export function KnowledgeClient({ orgSlug }: { orgSlug: string }) {
         title="Knowledge base"
         description="Documents that ground the receptionist's answers (hybrid BM25 + vector search)."
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => setUploadingPolicy(true)}>
               <FileText className="h-4 w-4" /> Upload policy document
             </Button>

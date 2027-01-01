@@ -159,8 +159,8 @@ export function PublicSiteClient({ orgSlug }: { orgSlug: string }) {
         <ErrorNote message="No site configured yet — saving this form will provision one." />
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+        <div className="min-w-0 space-y-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -400,7 +400,7 @@ export function PublicSiteClient({ orgSlug }: { orgSlug: string }) {
         </div>
 
         {/* Live preview of the published page */}
-        <Card className="sticky top-6 h-fit overflow-hidden">
+        <Card className="h-fit min-w-0 overflow-hidden lg:sticky lg:top-6">
           <CardHeader className="flex-row items-center justify-between space-y-0">
             <div>
               <CardTitle>Live preview</CardTitle>

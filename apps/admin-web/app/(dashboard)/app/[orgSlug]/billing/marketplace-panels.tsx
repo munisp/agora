@@ -408,8 +408,8 @@ export function ReconciliationCard({ orgSlug }: { orgSlug: string }) {
         ) : report === null ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
         ) : (
-          <div className="grid gap-4">
-            <div>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+            <div className="min-w-0">
               <p className="mb-2 text-sm font-medium">Checks</p>
               <ul className="grid gap-1.5">
                 {report.checks.map((c) => (

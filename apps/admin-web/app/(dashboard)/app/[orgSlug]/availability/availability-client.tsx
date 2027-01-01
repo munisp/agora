@@ -180,11 +180,11 @@ export function AvailabilityClient({ orgSlug }: { orgSlug: string }) {
               <div
                 key={day}
                 className={cn(
-                  "flex items-center gap-4 rounded-md border border-border px-3 py-2",
+                  "flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-border px-3 py-2",
                   grid[i].enabled ? "bg-card" : "bg-muted/50",
                 )}
               >
-                <label className="flex w-32 items-center gap-2 text-sm font-medium">
+                <label className="flex w-28 items-center gap-2 text-sm font-medium sm:w-32">
                   <input
                     type="checkbox"
                     checked={grid[i].enabled}
@@ -194,7 +194,7 @@ export function AvailabilityClient({ orgSlug }: { orgSlug: string }) {
                   {day}
                 </label>
                 {grid[i].enabled ? (
-                  <div className="flex items-center gap-2 text-sm">
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
                     <input
                       type="time"
                       aria-label={`${day} start`}
@@ -210,7 +210,7 @@ export function AvailabilityClient({ orgSlug }: { orgSlug: string }) {
                       onChange={(e) => setDay(i, { end: e.target.value })}
                       className="h-8 rounded-md border border-input bg-card px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
-                    <span className="ml-2 text-xs text-muted-foreground">
+                    <span className="ml-2 hidden text-xs text-muted-foreground sm:inline">
                       {minutesToTime(timeToMinutes(grid[i].start) ?? 0)} –{" "}
                       {minutesToTime(timeToMinutes(grid[i].end) ?? 0)}
                     </span>
