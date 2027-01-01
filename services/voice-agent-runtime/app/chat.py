@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from . import claim_guard
+from . import date_notes
 from . import metrics
 from . import visitor as visitor_mod
 from .async_tools import AsyncToolRunner, ToolAckPolicy
@@ -110,8 +111,16 @@ CHAT_DOCUMENTS_WHATSAPP = (
 )
 
 
+CHAT_NO_WHATSAPP = (
+    "- This website chat cannot send WhatsApp messages, texts or e-mails: never promise a confirmation message. "
+    "The appointment details you give here are their confirmation, and they can see it on the page."
+)
+
+
 def chat_documents_line(channel: str | None) -> str:
-    return CHAT_DOCUMENTS_WHATSAPP if (channel or "") == "whatsapp" else CHAT_DOCUMENTS_WEB
+    if (channel or "") == "whatsapp":
+        return CHAT_DOCUMENTS_WHATSAPP
+    return f"{CHAT_DOCUMENTS_WEB}\n{CHAT_NO_WHATSAPP}" if (channel or "web") == "web" else CHAT_DOCUMENTS_WEB
 
 
 @dataclass
@@ -319,8 +328,11 @@ class ChatService:
         # wholesale; they pass through with a code-switch annotation. All of
         # this is fail-open and gated by VOICE_TRANSLATE_ENABLED (a "0"
         # flag makes the block a strict no-op).
+        # 2027-01-01: Yorùbá/Hausa/Igbo weekday names become English ones before translation ("ọjọ́ Ìṣẹ́gun, 5 January"
+        # was booked as Saturday 2 January); the dates and times asked for are worked out below (app/date_notes.py).
+        typed = message
         inbound = await process_inbound_text(
-            message,
+            date_notes.english_weekdays(message),
             self._translator,
             enabled=self._settings.voice_translate_enabled,
             path="chat",
@@ -446,8 +458,12 @@ class ChatService:
         # 2026-11-23 latency: this turn's knowledge rides the user's message for THIS request only (restored to the
         # plain message after the reply, see _strip_turn_knowledge), so the system prompt never changes per turn.
         content = message
+        note = date_notes.date_note([typed, message], ctx.timezone)
+        if note:
+            # kept in the history (it is what the customer meant), unlike this turn's knowledge block
+            content = f"{message}\n\n{note}"
         if turn_knowledge:
-            content = (f"{message}{TURN_KNOWLEDGE_MARK}\n"
+            content = (f"{content}{TURN_KNOWLEDGE_MARK}\n"
                        + "\n".join(f"- {s}" for s in turn_knowledge))
         history.append({"role": "user", "content": content})
         return session, tool_layer, history
